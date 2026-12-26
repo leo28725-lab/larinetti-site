@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Larinetti, les pâtes des coureurs</title>
+  <meta name="description" content="Larinetti, des pâtes pour ceux qui courent demain matin. Une forme de pâte pour chaque distance.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;500&family=Jost:wght@500;700&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Les dessins réutilisés : on les écrit une fois ici, on les appelle avec <use> -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="coureur" viewBox="186 58 226 224">
+      <path d="M367.52,279.76h-35.5s8.14-38.06,8.14-38.06c1.07-4.53.3-9.19-2.55-12.74-2.34-2.91-5.41-4.34-9.11-4.97l-14.28.02-70.73,55.76-57.4-.02,71.33-56.22,7.33-34.73,6.07-28.43h-59.26s7.61-35.42,7.61-35.42h129.99c4.82-.67,9.12-2.63,12.54-5.92,3.78-3.35,6.04-7.55,7.09-12.48l4.94-23.17h35.5s-5.69,26.22-5.69,26.22c-2.37,10.89-8.27,20.43-15.7,28.56l-3.92,3.92c-9.29,9.3-25.5,17.03-38.84,18.02l-2.87.27h-36.04s-5.97,28.16-5.97,28.16l38.05.04c6.57.76,12.62,2.24,18.29,5.5,14.05,8.09,20.91,22.64,20.16,38.68-.24,3.99-.78,7.71-1.75,11.68L367.52,279.76Z"/>
+      <circle cx="331.6" cy="83.4" r="23.2"/>
+    </symbol>
+    <symbol id="logotype" viewBox="0 0 420 64">
+      <path d="M7.8 0H22.5L16.2 51.3H36.1L34.6 63.7H0Z"/>
+      <path fill-rule="evenodd" d="M85.4 63.7 82.2 51.6H58.1L52.1 63.7H36.3L69.9 0H83.4L100.5 63.7ZM63.7 40.4H79.5L74.3 17.9Z"/>
+      <path fill-rule="evenodd" d="M113.3 0H133.2C139.3 0 145.3.6 150.1 5.7 152.3 8 154.7 12.1 154.7 18.7 154.7 24.7 152.6 29.5 149.5 32.6 146.7 35.3 142.9 37.1 139.3 37.8L155.8 63.7H138.6L123.2 38.6 120.1 63.7H105.4ZM126.5 11.5 124.3 28.9H128C130.4 28.9 134 28.6 136.6 26.6 139.1 24.6 139.8 21.9 139.8 19.2 139.8 17.2 139.3 14.6 136.8 13 134.8 11.7 132.1 11.5 128.7 11.5Z"/>
+      <path d="M169.6 0H184.3L176.5 63.7H161.8ZM203.5 63.7H188.8L196.7 0H209.5L238.8 41.4 244 0H258.7L250.8 63.7H238.1L208.6 22.1ZM305.8 0 304.3 12.4H283.5L282 24.7H302L300.5 37.1H280.4L278.7 51.3H299.9L298.4 63.7H262.9L270.7 0ZM351.4 12.4H337.5L331.2 63.7H316.5L322.8 12.4H309L310.5 0H352.9ZM392.6 12.4H378.7L372.4 63.7H357.7L364 12.4H350.2L351.7 0H394.1ZM405.3 0H420L412.2 63.7H397.5Z"/>
+    </symbol>
+  </svg>
+
+  <a class="lien-evitement" href="#marque">Aller au contenu</a>
+
+  <header class="entete">
+    <a class="logo" href="#depart" aria-label="Larinetti, retour au départ">
+      <svg class="logo-coureur" aria-hidden="true"><use href="#coureur"/></svg>
+      <svg class="logo-nom" aria-hidden="true"><use href="#logotype"/></svg>
+    </a>
+    <button class="burger" type="button" aria-expanded="false" aria-controls="menu">
+      <span class="burger-texte">Menu</span>
+      <span class="burger-barres" aria-hidden="true"></span>
+    </button>
+    <nav class="menu" id="menu" aria-label="Menu principal">
+      <a href="#marque">La marque</a>
+      <a href="#gamme">La gamme</a>
+      <a href="#recette">La recette</a>
+      <a href="#trouver">Où nous trouver</a>
+    </nav>
+  </header>
+
+  <main id="parcours">
+
+    <!-- La ligne de course. Son dessin (l'attribut d) est calculé dans script.js -->
+    <svg class="ligne" aria-hidden="true">
+      <defs><clipPath id="zones-foncees"></clipPath></defs>
+      <path class="ligne-prevue"/>
+      <path class="ligne-courue"/>
+      <g clip-path="url(#zones-foncees)">
+        <path class="ligne-prevue claire"/>
+        <path class="ligne-courue claire"/>
+      </g>
+    </svg>
+    <div class="position" aria-hidden="true"><svg><use href="#coureur"/></svg></div>
+
+    <!-- DÉPART -->
+    <section class="depart" id="depart">
+      <div class="depart-texte">
+        <h1>Pasta per&nbsp;correre.</h1>
+        <p>Des pâtes pour ceux qui courent demain matin.</p>
+        <a class="btn-primary" href="#marque">Prendre le départ</a>
+      </div>
+      <svg class="depart-visuel" viewBox="-560 40 1000 310" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
+        <path class="depart-trace" pathLength="1" d="M-1700 325H-440Q-400 325 -400 285V275Q-400 235 -360 235H-230Q-190 235 -190 275V285Q-190 325 -150 325H140Q157 325 170 314.7L245 256"/>
+        <use href="#coureur" x="186" y="58" width="226" height="224"/>
+      </svg>
+    </section>
+
+    <!-- KM 5 : LA MARQUE -->
+    <section class="etape" id="marque" data-cote="gauche" data-km="5">
+      <span class="borne">5<small>km</small></span>
+      <div class="contenu">
+        <h2 class="recit">
+          <span class="apparait">Pour Marinetti, les pâtes étaient un boulet dans l’estomac.</span>
+          <span class="apparait">C’est là qu’on a mis le&nbsp;L.</span>
+          <span class="apparait">Et il court.</span>
+        </h2>
+        <p class="intro">En 1930, ce poète italien voulait abolir les pâtes : elles rendaient lent, disait-il. Larinetti les fait pour ceux qui ont une course demain, et qui veulent encore se régaler ce soir.</p>
+        <dl class="valeurs">
+          <div><dt>Du goût</dt><dd>Un vrai plat, pas un carburant.</dd></div>
+          <div><dt>Des chiffres clairs</dt><dd>100 g par coureur, le temps de cuisson en grand.</dd></div>
+          <div><dt>Du choix</dt><dd>Une forme par distance, pour changer d’assiette.</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <!-- KM 10 : LA GAMME -->
+    <section class="etape" id="gamme" data-cote="droite" data-km="10">
+      <span class="borne">10<small>km</small></span>
+      <div class="contenu">
+        <h2>Choisis ta distance</h2>
+        <div class="filtres" role="group" aria-label="Filtrer la gamme">
+          <button type="button" data-filtre="tout" aria-pressed="true">Toutes</button>
+          <button type="button" data-filtre="route" aria-pressed="false">Route</button>
+          <button type="button" data-filtre="trail" aria-pressed="false">Trail</button>
+        </div>
+        <div class="produits">
+          <article class="card-produit" data-type="route">
+            <div class="emplacement" role="img" aria-label="Emplacement de la photo du paquet de penne">Photo du paquet</div>
+            <div><h3>Penne</h3><p class="distance">10 km</p><p>Plat et rapide.</p><p class="format">500 g, cuisson 10 min</p></div>
+          </article>
+          <article class="card-produit" data-type="route trail">
+            <div class="emplacement" role="img" aria-label="Emplacement de la photo du paquet de fusilli">Photo du paquet</div>
+            <div><h3>Fusilli</h3><p class="distance">21,1 km</p><p>Vallonné, ils gardent la sauce.</p><p class="format">500 g, cuisson 9 min</p></div>
+          </article>
+          <article class="card-produit" data-type="trail">
+            <div class="emplacement" role="img" aria-label="Emplacement de la photo du paquet de rigatoni">Photo du paquet</div>
+            <div><h3>Rigatoni</h3><p class="distance">Trail</p><p>Larges et costauds, pour les sommets.</p><p class="format">500 g, cuisson 12 min</p></div>
+          </article>
+          <article class="card-produit" data-type="route">
+            <div class="emplacement" role="img" aria-label="Emplacement de la photo du paquet de spaghetti">Photo du paquet</div>
+            <div><h3>Spaghetti</h3><p class="distance">42,195 km</p><p>Longs, réguliers, jusqu’au bout.</p><p class="format">500 g, cuisson 8 min</p></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- KM 21 : LA RECETTE -->
+    <section class="etape foncee" id="recette" data-cote="gauche" data-km="21.1">
+      <span class="borne">21<small>km</small></span>
+      <div class="contenu recette-grille">
+        <div class="recette-intro">
+          <h2>Le parcours du&nbsp;soir</h2>
+          <p class="intro">Fusilli, tomates rôties et parmesan. La veille, pour deux coureurs.</p>
+          <div class="emplacement large" role="img" aria-label="Emplacement de la photo du plat">Photo du plat</div>
+        </div>
+        <div>
+          <h3>Dans le sac</h3>
+          <ul class="ingredients">
+            <li>Fusilli Larinetti <span>200 g</span></li>
+            <li>Tomates cerises <span>300 g</span></li>
+            <li>Parmesan <span>40 g</span></li>
+            <li>Ail <span>1 gousse</span></li>
+            <li>Huile d’olive <span>2 cuillères</span></li>
+          </ul>
+          <h3>Les étapes</h3>
+          <div class="accordeon">
+            <div class="pas">
+              <button type="button" aria-expanded="true" aria-controls="pas-1"><span>Départ</span>Rôtis les tomates</button>
+              <div class="pas-texte" id="pas-1"><p>Four à 200 °C. Tomates, ail et huile d’olive dans un plat, 20 minutes, jusqu’à ce qu’elles éclatent.</p></div>
+            </div>
+            <div class="pas">
+              <button type="button" aria-expanded="false" aria-controls="pas-2"><span>2 km</span>Lance l’eau</button>
+              <div class="pas-texte" id="pas-2"><p>2 litres d’eau, 15 g de sel. Attends les gros bouillons.</p></div>
+            </div>
+            <div class="pas">
+              <button type="button" aria-expanded="false" aria-controls="pas-3"><span>5 km</span>Cuis 9 minutes</button>
+              <div class="pas-texte" id="pas-3"><p>Verse 100 g de fusilli par coureur et remue une fois. Garde un verre d’eau de cuisson.</p></div>
+            </div>
+            <div class="pas">
+              <button type="button" aria-expanded="false" aria-controls="pas-4"><span>Arrivée</span>Mélange et mange tôt</button>
+              <div class="pas-texte" id="pas-4"><p>Pâtes, tomates et un peu d’eau de cuisson, hors du feu. Parmesan dessus. À table, puis au lit.</p></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- KM 35 : OÙ NOUS TROUVER -->
+    <section class="etape trouver" id="trouver" data-cote="droite" data-km="35">
+      <span class="borne">35<small>km</small></span>
+      <div class="contenu">
+        <h2>Ravitaillement</h2>
+        <p class="intro">Le moment où il ne faut pas manquer de pâtes.</p>
+        <ul class="lieux">
+          <li><strong>Au supermarché</strong>Au rayon pâtes, avec tes courses de la semaine.</li>
+          <li><strong>En magasin de sport</strong>À côté des gels et des barres.</li>
+          <li><strong>Au village départ</strong>Quand tu retires ton dossard.</li>
+        </ul>
+        <a class="btn-primary" href="mailto:ciao@larinetti.example">Nous écrire</a>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ARRIVÉE -->
+  <footer class="arrivee" id="arrivee">
+    <p class="arrivee-km">42,195 km</p>
+    <h2>C’est l’arrivée. À&nbsp;table.</h2>
+    <div class="arrivee-liens">
+      <a href="#">Instagram</a>
+      <a href="#">Strava</a>
+      <a href="#">TikTok</a>
+      <a href="#">Mentions légales</a>
+    </div>
+  </footer>
+
+  <!-- La montre : compteur de kilomètres et bouton « retour en haut » -->
+  <a class="montre" href="#depart" aria-label="Retour en haut de la page">
+    <span class="montre-km">0,0</span> km
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V5M5 12l7-7 7 7"/></svg>
+  </a>
+
+  <script src="script.js"></script>
+</body>
+</html>
