@@ -12,6 +12,26 @@ const $$ = (selector, parent = document) => [...parent.querySelectorAll(selector
 
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const desktop = matchMedia('(min-width: 768px)');
+// Si on coupe les animations pendant la visite, on recharge la page pour repartir proprement
+reducedMotion.addEventListener('change', () => location.reload());
+
+// Crée une balise <span> avec un texte et, si besoin, une classe
+function createSpan(text, className = '') {
+  const span = document.createElement('span');
+  span.textContent = text;
+  span.className = className;
+  return span;
+}
+
+// Lance une action une seule fois, quand l'élément arrive dans l'écran.
+// options : threshold = la part visible demandée (.3 = 30 %), rootMargin = une marge autour de l'écran
+function whenVisible(element, options, action) {
+  new IntersectionObserver((entries, observer) => {
+    if (!entries.some(entry => entry.isIntersecting)) return;
+    observer.disconnect();
+    action();
+  }, options).observe(element);
+}
 
 
 /* ---------- 2. Menu burger ---------- */
@@ -24,7 +44,7 @@ function toggleMenu(open) {
   menu.classList.toggle('open', open);
   document.body.style.overflow = open ? 'hidden' : '';
   // inert : la page derrière le menu n'est plus cliquable ni accessible au clavier
-  $$('main, footer').forEach(el => { el.inert = open; });
+  $$('main, footer, .btn-top').forEach(el => { el.inert = open; });
 }
 
 burger.addEventListener('click', () => toggleMenu(burger.getAttribute('aria-expanded') !== 'true'));
@@ -53,6 +73,13 @@ $$('.accordion').forEach((accordion, a) => {
   });
 });
 
+// Les cartes de recettes ne défilent plus à partir de 1024 px : la touche Tab ne s'y arrête plus
+const cards = $('.cards');
+const cardsInGrid = matchMedia('(min-width: 1024px)');
+const updateCardsFocus = () => { cards.tabIndex = cardsInGrid.matches ? -1 : 0; };
+cardsInGrid.addEventListener('change', updateCardsFocus);
+updateCardsFocus();
+
 
 /* ---------- 4. Bouton « retour en haut » ---------- */
 // Il apparaît quand on quitte le hero
@@ -61,6 +88,12 @@ const toggleTopButton = () => topButton.classList.toggle('visible', scrollY > in
 addEventListener('scroll', toggleTopButton, { passive: true });
 addEventListener('resize', toggleTopButton);
 toggleTopButton();
+
+// Au clavier, le bouton du hero peut être caché par la section suivante : on remonte pour le voir
+const heroButton = $('.hero .btn');
+heroButton.addEventListener('focus', () => {
+  if (heroButton.matches(':focus-visible')) scrollTo(0, 0);
+});
 
 
 /* ==========================================================
@@ -82,14 +115,9 @@ const easeInOut = x => x * x * (3 - 2 * x);
 const signature = $('.signature');
 signature.innerHTML = [...signature.textContent].map((l, i) => `<span style="--i:${i}">${l}</span>`).join('');
 
-const revealObserver = new IntersectionObserver(entries => {
-  entries.forEach(({ isIntersecting, target }) => {
-    if (!isIntersecting) return;
-    target.classList.add('seen');
-    revealObserver.unobserve(target);                       // l'animation ne se joue qu'une fois
-  });
-}, { threshold: .15, rootMargin: '0px 0px -8% 0px' });
-$$('[data-reveal]').forEach(el => revealObserver.observe(el));
+$$('[data-reveal]').forEach(el => {
+  whenVisible(el, { threshold: .15, rootMargin: '0px 0px -8% 0px' }, () => el.classList.add('seen'));
+});
 
 // « L’Histoire se raconte » : chaque lettre dans un span, le CSS les allume une par une
 const lettersTitle = $('.letters-title');
@@ -104,24 +132,19 @@ if (!reducedMotion.matches) {
   lettersTitle.style.setProperty('--n', i - 1);
 
   // L'animation part dès que le titre entre par le bas de l'écran
-  new IntersectionObserver(([e], o) => {
-    if (e.isIntersecting) { lettersTitle.classList.add('seen'); o.disconnect(); }
-  }, { threshold: .25 }).observe(lettersTitle);
+  whenVisible(lettersTitle, { threshold: .25 }, () => lettersTitle.classList.add('seen'));
 }
 
 // La signature est tout en bas : elle a besoin de son propre réglage
-new IntersectionObserver(([e], o) => {
-  if (e.isIntersecting) { signature.classList.add('seen'); o.disconnect(); }
-}, { threshold: .3 }).observe(signature);
+whenVisible(signature, { threshold: .3 }, () => signature.classList.add('seen'));
 
-// Les paquets montent dans leur studio, avec un décalage entre chaque
-const packObserver = new IntersectionObserver(entries => {
-  entries.filter(e => e.isIntersecting).forEach(({ target }, i) => {
-    setTimeout(() => target.classList.remove('waiting'), i * 120);
-    packObserver.unobserve(target);
+// Les paquets montent dans leur studio. Côte à côte sur grand écran, ils partent l'un après l'autre.
+$$('.studio').forEach((studio, i) => {
+  studio.classList.add('waiting');
+  whenVisible(studio, { threshold: .3 }, () => {
+    setTimeout(() => studio.classList.remove('waiting'), desktop.matches ? i * 120 : 0);
   });
-}, { threshold: .3 });
-$$('.studio').forEach(s => { s.classList.add('waiting'); packObserver.observe(s); });
+});
 
 
 /* ---------- 7. Animations liées au défilement ---------- */
@@ -152,17 +175,16 @@ const wave = $('.wave path');
 const letters = [];
 function splitIntoLetters(p) {
   const sentence = p.textContent;
-  const readable = Object.assign(document.createElement('span'), { className: 'sr-only', textContent: sentence });
-  const visual = document.createElement('span');
+  const readable = createSpan(sentence, 'sr-only');
+  const visual = createSpan('');
   visual.setAttribute('aria-hidden', 'true');
   sentence.split(' ').forEach((text, i) => {
     if (i) visual.append(' ');
-    const word = Object.assign(document.createElement('span'), { className: 'word' });
-    for (const l of text) {
-      const s = document.createElement('span');
-      s.textContent = l;
-      word.append(s);
-      letters.push(s);
+    const word = createSpan('', 'word');
+    for (const character of text) {
+      const letter = createSpan(character);
+      word.append(letter);
+      letters.push(letter);
     }
     visual.append(word);
   });
@@ -172,7 +194,7 @@ function splitIntoLetters(p) {
 // Coupe un titre en mots, chacun derrière son cache
 const words = [];
 function splitIntoWords(title) {
-  title.innerHTML = title.textContent.split(' ').map(m => `<span class="rising-word"><span>${m}</span></span>`).join(' ');
+  title.innerHTML = title.textContent.split(' ').map(word => `<span class="rising-word"><span>${word}</span></span>`).join(' ');
   words.push(...$$('.rising-word > span', title));
 }
 
@@ -187,25 +209,25 @@ function animateTaste() {
   const entrance = progress(rect.top, innerHeight, header.offsetHeight);
 
   // a. Le titre arrive des deux côtés
-  const t = easeOut(progress(entrance, .1, .85));
-  leftWords.forEach(m => { m.style.transform = `translateX(${(t - 1) * 100}vw)`; });
-  rightWords.forEach(m => { m.style.transform = `translateX(${(1 - t) * 100}vw)`; });
+  const arrival = easeOut(progress(entrance, .1, .85));
+  leftWords.forEach(word => { word.style.transform = `translateX(${(arrival - 1) * 100}vw)`; });
+  rightWords.forEach(word => { word.style.transform = `translateX(${(1 - arrival) * 100}vw)`; });
 
   // b. La photo grandit dès que le bloc entre, et tourne sans arrêt avec le défilement.
   //    Quand la section remplit l'écran, elle a exactement l'angle de la maquette.
   const size = easeOut(progress(entrance, 0, .7));
   const angle = (desktop.matches ? 3.4 : 5.7) + (travelOf(rect) - .5) * 40;
   // Une photo inclinée prend plus de place : on la réduit juste assez pour rester dans son cadre
-  const a = Math.abs(angle) * Math.PI / 180;
-  const l = farfalle.offsetWidth, h = farfalle.offsetHeight;
-  const fit = Math.min(1, farfalleFrame.offsetHeight * 1.04 / (h * Math.cos(a) + l * Math.sin(a)));
+  const radians = Math.abs(angle) * Math.PI / 180;
+  const tiltedHeight = farfalle.offsetHeight * Math.cos(radians) + farfalle.offsetWidth * Math.sin(radians);
+  const fit = Math.min(1, farfalleFrame.offsetHeight * 1.04 / tiltedHeight);
   farfalle.style.transform = `rotate(${angle}deg) scale(${size * fit})`;
 
   // c. Le texte s'allume pendant qu'il monte : il commence en bas de l'écran,
   //    et tout est lisible quand la section remplit l'écran
   const top = lettersText.getBoundingClientRect().top;
   const readCount = progress(top, innerHeight, innerHeight * .72) * (letters.length + 40);
-  letters.forEach((l, i) => { l.style.opacity = .3 + .7 * clamp((readCount - i) / 40); });
+  letters.forEach((letter, i) => { letter.style.opacity = .3 + .7 * clamp((readCount - i) / 40); });
 }
 
 let textOffset = 0;                                          // déplacement déjà appliqué au texte
@@ -226,7 +248,7 @@ function animateTime() {
 
   // c. Le titre monte mot par mot, puis le texte suit
   const titleProgress = progress(timeTitle.getBoundingClientRect().top, innerHeight * .95, innerHeight * .5);
-  words.forEach((m, i) => { m.style.transform = `translateY(${(1 - easeOut(progress(titleProgress, i * .1, i * .1 + .5))) * 130}%)`; });
+  words.forEach((word, i) => { word.style.transform = `translateY(${(1 - easeOut(progress(titleProgress, i * .1, i * .1 + .5))) * 130}%)`; });
   const textProgress = easeOut(progress(timeText.getBoundingClientRect().top - textOffset, innerHeight * .95, innerHeight * .65));
   textOffset = (1 - textProgress) * 40;
   timeText.style.transform = `translateY(${textOffset}px)`;
@@ -250,23 +272,22 @@ function splitIntoLines() {
   lineTexts.forEach(({ el, html, sentence }) => {
     el.innerHTML = html;
     // 1. Chaque mot dans un span, pour connaître sa hauteur dans la page
-    [...el.childNodes].filter(n => n.nodeType === Node.TEXT_NODE).forEach(n => {
-      n.replaceWith(...n.data.split(/([ \n]+)/).filter(Boolean).map(m =>
-        m.trim() ? Object.assign(document.createElement('span'), { textContent: m }) : ' '));
+    [...el.childNodes].filter(node => node.nodeType === Node.TEXT_NODE).forEach(node => {
+      const parts = node.data.split(/([ \n]+)/).filter(Boolean);     // les mots et les espaces
+      node.replaceWith(...parts.map(part => part.trim() ? createSpan(part) : ' '));
     });
     // 2. Les mots à la même hauteur forment une ligne
     const rows = [];
     let rowTop = null;
-    $$('span', el).forEach(m => {
-      if (m.offsetTop !== rowTop) { rows.push([]); rowTop = m.offsetTop; }
-      rows.at(-1).push(m.textContent);
+    $$('span', el).forEach(word => {
+      if (word.offsetTop !== rowTop) { rows.push([]); rowTop = word.offsetTop; }
+      rows.at(-1).push(word.textContent);
     });
     // 3. Chaque ligne passe derrière son cache
-    const readable = Object.assign(document.createElement('span'), { className: 'sr-only', textContent: sentence });
-    el.replaceChildren(readable, ...rows.map((words, i) => {
-      const row = Object.assign(document.createElement('span'), { className: 'row' });
+    el.replaceChildren(createSpan(sentence, 'sr-only'), ...rows.map((words, i) => {
+      const row = createSpan('', 'row');
       row.setAttribute('aria-hidden', 'true');
-      const line = Object.assign(document.createElement('span'), { textContent: words.join(' ') });
+      const line = createSpan(words.join(' '));
       line.style.setProperty('--i', i);                         // décalage de la ligne, lu par le CSS
       row.append(line);
       return row;
@@ -280,9 +301,9 @@ function animateRace() {
   if (rect.top > innerHeight || rect.bottom < 0) return;
   if (getComputedStyle(scene).position !== 'sticky') { racePhoto.style.transform = 'none'; return; }
   const p = clamp((header.offsetHeight - rect.top) / (rect.height - scene.offsetHeight));
-  const o = easeInOut(progress(p, .12, .8));                            // avant .12 on lit, après .8 on regarde la photo
-  racePhoto.style.transform = `rotate(${(o - 1) * 8}deg) scale(${o})`;
-  racePhoto.style.borderRadius = `${(1 - o) * 3}rem`;
+  const opening = easeInOut(progress(p, .12, .8));                            // avant .12 on lit, après .8 on regarde la photo
+  racePhoto.style.transform = `rotate(${(opening - 1) * 8}deg) scale(${opening})`;
+  racePhoto.style.borderRadius = `${(1 - opening) * 3}rem`;
   // La photo recule un peu dans son cadre, sans bouger de côté : la coureuse reste au centre
   raceImage.style.transform = `scale(${1.35 - .35 * p})`;
 }
@@ -291,22 +312,16 @@ function animateRace() {
 // Chaque bloc attend aussi d'être visible : on ne rate donc aucune animation.
 const DELAY = 1000;                                            // en millisecondes
 function playLines() {
-  let startTime = Infinity;
   // L'heure de départ est fixée dès le premier mouvement de défilement
-  new IntersectionObserver(([e], o) => {
-    if (!e.isIntersecting) return;
-    startTime = performance.now() + DELAY;
-    lineTexts.forEach(({ el }) => lineObserver.observe(el));
-    o.disconnect();
-  }, { rootMargin: '0px 0px -1% 0px' }).observe(why);
-
-  const lineObserver = new IntersectionObserver(entries => {
-    entries.filter(e => e.isIntersecting).forEach(({ target }) => {
-      const order = lineTexts.findIndex(t => t.el === target);
-      setTimeout(() => target.classList.add('seen'), Math.max(0, startTime + order * 250 - performance.now()));
-      lineObserver.unobserve(target);
+  whenVisible(why, { rootMargin: '0px 0px -1% 0px' }, () => {
+    const startTime = performance.now() + DELAY;
+    lineTexts.forEach(({ el }, order) => {
+      whenVisible(el, { threshold: .3 }, () => {
+        const remaining = startTime + order * 250 - performance.now();
+        setTimeout(() => el.classList.add('seen'), Math.max(0, remaining));
+      });
     });
-  }, { threshold: .3 });
+  });
 }
 
 // Le bord haut du footer se creuse, puis rebondit comme un élastique.

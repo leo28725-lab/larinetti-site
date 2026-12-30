@@ -61,8 +61,9 @@
 /* ---------- 2. Base ---------- */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 /* Grands écrans : 1rem grandit avec la fenêtre, donc tout le site garde les proportions
-   de la maquette 1440. min(vw, svh) : on s'arrête avant de dépasser en hauteur. */
-html { font-size: clamp(100%, min(1.111vw, 1.95svh), 250%); scroll-behavior: smooth; scroll-padding-top: var(--h-header); -webkit-text-size-adjust: 100%; }
+   de la maquette 1440. min(vw, svh) : on s'arrête avant de dépasser en hauteur.
+   Maximum 125% : au-delà, le zoom du navigateur n'agrandit presque plus le texte. */
+html { font-size: clamp(100%, min(1.111vw, 1.95svh), 125%); scroll-behavior: smooth; scroll-padding-top: var(--h-header); -webkit-text-size-adjust: 100%; }
 body {
   background: var(--cream);
   color: var(--dark);
@@ -386,9 +387,9 @@ html.loading { overflow: hidden; scrollbar-gutter: stable; background: var(--red
 
   /* Hero et reveal */
   h1 { font-size: min(var(--t-h1), 17.6svh); line-height: .92; letter-spacing: -.01em; }   /* svh : sur un écran bas, le bouton reste visible */
-  .hero-photo { left: 45.8%; right: -2.4%; }
+  /* Le masque rend la photo transparente à gauche : elle se fond dans le noir du hero, sans trait au bord */
+  .hero-photo { left: 45.8%; right: -2.4%; mask-image: linear-gradient(to right, transparent, rgb(0 0 0 / .2) 14%, rgb(0 0 0 / .85) 45%, black 70%); }
   .hero-photo img { object-position: 50% 50%; }
-  .hero-photo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to right, var(--dark), rgb(27 11 12 / .8) 14%, rgb(27 11 12 / .15) 45%, transparent 70%); }
   /* top : le texte descend de 80px (5rem), un peu moins si l'écran est bas, pour garder le bouton visible */
   .hero-content { top: 2rem; padding: 0 var(--gutter) 11svh; text-align: left; }
   .hero-bottom { justify-items: start; gap: var(--space-32); padding-left: .625rem; }   /* le bouton est sous le texte */
@@ -476,7 +477,7 @@ html.loading { overflow: hidden; scrollbar-gutter: stable; background: var(--red
 
 /* Écran très bas : le hero ne se colle pas, sinon le bouton serait caché */
 @media (max-height: 540px) {
-  .hero { position: relative; }
+  .hero { position: relative; top: 0; }
 }
 
 /* Appareils avec une souris */
@@ -502,9 +503,9 @@ html.loading { overflow: hidden; scrollbar-gutter: stable; background: var(--red
   .js .loader { display: none; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .js [data-reveal]:not(.seen), .js .signature span, .js .studio.waiting img { opacity: 1; transform: none; }
-  .hero { position: relative; }
+  .hero { position: relative; top: 0; }
   .js .race-track, .js .scene { height: auto; }
-  .js .scene, .js .race-photo { position: relative; }
+  .js .scene, .js .race-photo { position: relative; top: 0; }
   .js .race-photo { height: var(--screen); transform: none; }
 }
 
