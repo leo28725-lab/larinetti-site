@@ -33,12 +33,20 @@
 
   <link rel="stylesheet" href="style.css">
   <!-- defer : le script attend que toute la page soit lue avant de démarrer -->
-  <!-- La classe « js » prépare les animations. Sans JavaScript, tout le contenu reste donc visible. -->
+  <!-- La classe « js » prépare les animations. Sans JavaScript, tout le contenu reste donc visible.
+       La classe « loading » affiche l’écran de chargement : script.js (partie 8) l’enlève. -->
   <script>
-    document.documentElement.classList.add('js');
+    document.documentElement.classList.add('js', 'loading');
+    // Au rechargement, on repart du haut de la page
+    history.scrollRestoration = 'manual';
+    if (performance.getEntriesByType('navigation')[0]?.type === 'reload') {
+      history.replaceState(null, '', location.pathname + location.search);
+    }
+    // Sécurité : si script.js ne répond pas, la page s’ouvre quand même au bout de 8 s
+    setTimeout(() => document.documentElement.classList.remove('loading'), 8000);
   </script>
   <!-- Si script.js ne charge pas, on enlève « js » : tout le contenu redevient visible -->
-  <script src="script.js" defer onerror="document.documentElement.classList.remove('js')"></script>
+  <script src="script.js" defer onerror="document.documentElement.classList.remove('js', 'loading')"></script>
 
   <!-- Données structurées : elles expliquent à Google que la page contient une recette -->
   <script type="application/ld+json">
@@ -62,6 +70,14 @@
 
 <!-- Visible seulement au clavier : saute le menu et va droit au contenu -->
 <a class="skip-link" href="#content">Aller au contenu</a>
+
+<!-- ============ ÉCRAN DE CHARGEMENT ============
+     Le logo se remplit de bas en haut. <use> recopie les formes du logo du header, juste en dessous. -->
+<div class="loader" aria-hidden="true">
+  <div class="loader-logo">
+    <svg viewBox="0 0 133 36"><use href="#shape-runner"/><use href="#shape-name" x="44" y="14"/></svg>
+  </div>
+</div>
 
 <!-- ============ HEADER ============ -->
 <header class="header">

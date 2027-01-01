@@ -7,6 +7,7 @@
    5. Animations des textes et des images
    6. Fondu du hero
    7. Photo de course
+   8. Écran de chargement
    ========================================================== */
 
 /* ---------- 1. Menu mobile ---------- */
@@ -156,7 +157,10 @@ const observer = new IntersectionObserver(entries => {
   });
 }, { threshold: .15 });                                         // .15 = 15 % de l'élément est visible
 
-document.querySelectorAll('.reveal, .blur-title, .fade-image').forEach(element => observer.observe(element));
+// Appelée à la fin du chargement (partie 8) : avant, le panneau rouge cacherait les animations
+function startAnimations() {
+  document.querySelectorAll('.reveal, .blur-title, .fade-image').forEach(element => observer.observe(element));
+}
 
 
 /* ---------- 6. Fondu du hero ----------
@@ -201,3 +205,31 @@ function openRacePhoto() {
 addEventListener('scroll', openRacePhoto, { passive: true });
 addEventListener('resize', openRacePhoto);
 openRacePhoto();
+
+
+/* ---------- 8. Écran de chargement ---------- */
+const loader = document.querySelector('.loader');
+const heroImage = document.querySelector('.hero img');
+
+// Le relief et le logo suivent la souris : de -1 (gauche, haut) à 1 (droite, bas)
+function followMouse(event) {
+  loader.style.setProperty('--mouseX', event.clientX / innerWidth * 2 - 1);
+  loader.style.setProperty('--mouseY', event.clientY / innerHeight * 2 - 1);
+}
+
+function openPage() {
+  document.documentElement.classList.remove('loading');
+  removeEventListener('pointermove', followMouse);
+  startAnimations();
+}
+
+if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  openPage();                                                   // animations coupées : pas d'écran de chargement
+} else {
+  addEventListener('pointermove', followMouse);
+  // On ouvre la page quand le logo est rempli (2,5 s, réglé dans style.css) et la photo du hero prête.
+  // Si la connexion est trop lente, on ouvre quand même au bout de 6 s.
+  const logoFilled = loader.querySelector('svg').getAnimations().map(animation => animation.finished);
+  Promise.all([...logoFilled, heroImage.decode().catch(() => {})]).then(openPage);
+  setTimeout(openPage, 6000);
+}

@@ -8,8 +8,9 @@
    1. Variables          6. Le goût, le temps    11. Footer
    2. Base               7. L'histoire           12. Retour en haut
    3. Boutons et liens   8. Produits             13. Animations
-   4. Header et menu     9. Recettes             14. Media queries
-   5. Hero et constat   10. Questions            15. Keyframes
+   4. Header et menu     9. Recettes             14. Écran de chargement
+   5. Hero et constat   10. Questions            15. Media queries
+                                                 16. Keyframes
    ========================================================== */
 
 /* ---------- 1. Variables ---------- */
@@ -332,7 +333,41 @@ h3 { font: 600 var(--size-h3) / 1.2 var(--font-title); letter-spacing: -.01em; }
 .fade-image.visible { animation: fade-in-bottom .6s cubic-bezier(.39, .575, .565, 1) backwards; }
 .js .fade-image:not(.visible) { opacity: 0; }
 
-/* ---------- 14. Media queries ---------- */
+/* ---------- 14. Écran de chargement ----------
+   Le logo se remplit en 2,5 s, puis le panneau rouge se lève.
+   Tant que <html> a la classe « loading », la page ne défile pas et le hero attend. */
+.loader {
+  position: fixed; inset: 0; z-index: 40;
+  display: none; place-items: center; overflow: hidden;
+  background: var(--red);
+  transition: clip-path .8s cubic-bezier(.76, 0, .24, 1), visibility 0s .8s;
+}
+.js .loader { display: grid; }
+html:not(.loading) .loader { clip-path: inset(0 0 100%); visibility: hidden; }
+/* Le relief glisse sans arrêt (drift) et suit la souris (--mouseX et --mouseY, script.js).
+   Il dépasse de l'écran pour ne jamais montrer son bord. */
+.loader::before {
+  content: ""; position: absolute; inset: -18rem; opacity: .4;
+  background: url("images/relief.webp") center / 64rem;
+  translate: calc(var(--mouseX, 0) * -2.5rem) calc(var(--mouseY, 0) * -2.5rem);
+  transition: translate .8s var(--ease);
+  animation: drift 8s linear both;
+}
+/* Le logo suit la souris dans l'autre sens, et moins loin */
+.loader-logo {
+  position: relative; width: min(68vw, 34rem);
+  translate: calc(var(--mouseX, 0) * .75rem) calc(var(--mouseY, 0) * .75rem);
+  transition: translate .8s var(--ease);
+}
+.loader-logo svg { display: block; width: 100%; fill: var(--cream); animation: fill-up 2.5s cubic-bezier(.45, 0, .55, 1) both; }
+/* À la sortie, le logo monte plus vite que le relief */
+html:not(.loading) .loader::before { translate: 0 -12svh; }
+html:not(.loading) .loader-logo { translate: 0 -32svh; }
+
+html.loading { overflow: hidden; scrollbar-gutter: stable; background: var(--red); }
+.loading .hero img, .loading .hero-bottom { animation-play-state: paused; }
+
+/* ---------- 15. Media queries ---------- */
 
 /* Tablette et ordinateur */
 @media (min-width: 768px) {
@@ -475,6 +510,7 @@ h3 { font: 600 var(--size-h3) / 1.2 var(--font-title); letter-spacing: -.01em; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
+  .js .loader { display: none; }
   .hero { position: relative; top: 0; }
   .why::before { display: none; }
   .js .reveal:not(.visible), .js .blur-title:not(.visible) .letter, .js .fade-image:not(.visible) { opacity: 1; transform: none; filter: none; }
@@ -484,7 +520,9 @@ h3 { font: 600 var(--size-h3) / 1.2 var(--font-title); letter-spacing: -.01em; }
   .js .race-photo { height: var(--screen); }
 }
 
-/* ---------- 15. Keyframes ---------- */
+/* ---------- 16. Keyframes ---------- */
 @keyframes fade-in-bottom { from { opacity: 0; transform: translateY(50px); } }
 @keyframes appear { from { opacity: 0; } }
 @keyframes zoom-out { from { transform: scale(1.12); } }
+@keyframes fill-up { from { clip-path: inset(100% 0 0); } to { clip-path: inset(0); } }
+@keyframes drift { from { transform: translate(14rem, 8rem); } to { transform: translate(-14rem, -8rem); } }
