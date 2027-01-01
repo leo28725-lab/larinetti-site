@@ -366,6 +366,18 @@ html.loading { overflow: hidden; scrollbar-gutter: stable; background: var(--red
 /* ---------- 15. Media queries ---------- */
 
 /* Tablette et ordinateur */
+/* Petite tablette : les trois produits côte à côte */
+@media (min-width: 600px) {
+  .product-list { grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+  .studio { aspect-ratio: 391 / 480; }
+}
+
+/* Entre 600 et 767 px, les cartes sont étroites : la description passe sous le poids */
+@media (min-width: 600px) and (max-width: 767px) {
+  .weight { grid-row: auto; }
+  .description { grid-column: 1 / -1; }
+}
+
 @media (min-width: 768px) {
   :root { --header-height: 3.5625rem; --line: rgb(27 11 12 / .2); }
 
@@ -397,7 +409,7 @@ html.loading { overflow: hidden; scrollbar-gutter: stable; background: var(--red
 
   /* L'histoire */
   .story { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-64); padding-block: clamp(6rem, 12vw, 11rem); }
-  .story h2 { flex: 0 0 30%; font-size: min(var(--size-h2), 4.4vw); }
+  .story h2 { flex: none; white-space: nowrap; font-size: min(var(--size-h2), 4.4vw); }      /* nowrap : le titre reste sur 2 lignes */
   .story .texts { flex: 1; gap: var(--space-24); max-width: 30rem; }
   .race-photo { aspect-ratio: 1428 / 720; }
 
@@ -452,6 +464,9 @@ html.loading { overflow: hidden; scrollbar-gutter: stable; background: var(--red
 
 /* Ordinateur : la photo passe à côté du texte */
 @media (min-width: 1024px) {
+  /* Produits : le titre est décalé seulement sur ordinateur, à 8rem du bord */
+  .products > div:first-child { margin-left: calc(8rem - var(--side) * .4); }
+
   /* --block : la largeur d'un bloc (texte + photo). Elle dépend aussi de la hauteur de l'écran,
      pour qu'un bloc entier tienne dans une vue. Plus petit que 1.35 = plus d'air autour. */
   .values { --block: min(91vw, max(56rem, var(--screen) * 1.35)); justify-content: center; gap: 1rem; padding: clamp(4rem, 8.3vw, 7.5rem) 0; }
