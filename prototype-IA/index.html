@@ -3,46 +3,65 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Larinetti, des farfalle pour ceux qui courent</title>
-  <meta name="description" content="Des farfalle à la tomate, à l’épinard ou au cèpe, pour ceux qui courent et qui aiment manger.">
+
+  <!-- ===== Pour Google : le titre bleu et le petit texte des résultats de recherche ===== -->
+  <title>Larinetti : des farfalle au goût de tomate, d’épinard ou de cèpe</title>
+  <meta name="description" content="Des pâtes pour ceux qui courent, et qui aiment manger. Découvre nos farfalle à la tomate, à l’épinard et au cèpe, et trois recettes simples pour les cuisiner.">
+
+  <!-- À CHANGER si le site change d’adresse : canonical, og:url, og:image et le bloc JSON-LD plus bas.
+       canonical : la seule adresse officielle de la page, pour éviter les doublons dans Google. -->
+  <link rel="canonical" href="https://leo28725-lab.github.io/larinetti-site/prototype-IA/">
+
+  <!-- ===== L’aperçu quand on partage le lien (messages, réseaux sociaux) ===== -->
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:title" content="Larinetti : des farfalle au goût de tomate, d’épinard ou de cèpe">
+  <meta property="og:description" content="Des pâtes pour ceux qui courent, et qui aiment manger. Découvre nos farfalle à la tomate, à l’épinard et au cèpe, et trois recettes simples pour les cuisiner.">
+  <meta property="og:url" content="https://leo28725-lab.github.io/larinetti-site/prototype-IA/">
+  <meta property="og:image" content="https://leo28725-lab.github.io/larinetti-site/prototype-IA/images/share.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+
   <meta name="theme-color" content="#FAE9E9">
+  <link rel="icon" href="images/logo.svg" type="image/svg+xml">
 
-  <!-- La classe « js » active les états de départ des animations.
-       Sans JavaScript, tout le contenu reste donc visible.
-       La classe « loading » affiche l’écran de chargement : script.js (partie 8) l’enlève. -->
-  <script>
-    document.documentElement.classList.add('js', 'loading');
-    // Au rechargement, on repart du haut : le navigateur ne remet pas l’ancienne position,
-    // et on enlève l’ancre de l’adresse (#marque…), sinon il irait directement à cette section.
-    history.scrollRestoration = 'manual';
-    if (performance.getEntriesByType('navigation')[0]?.type === 'reload') {
-      history.replaceState(null, '', location.pathname + location.search);
-    }
-    setTimeout(() => document.documentElement.classList.remove('loading'), 8000);   // sécurité si script.js ne répond pas
-  </script>
-
+  <!-- ===== Polices Google Fonts : Jost pour les titres, Exo 2 pour les textes ===== -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;500;600&family=Jost:wght@600;700;900&display=swap">
-  <link rel="icon" href="images/logo.svg" type="image/svg+xml">
-  <link rel="preload" as="image" href="images/relief.webp">
-  <link rel="preload" as="image" href="images/hero-runner.webp">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;600&family=Jost:wght@600;700;900&display=swap">
+
   <link rel="stylesheet" href="style.css">
+  <!-- defer : le script attend que toute la page soit lue avant de démarrer -->
+  <!-- La classe « js » prépare les animations. Sans JavaScript, tout le contenu reste donc visible. -->
+  <script>
+    document.documentElement.classList.add('js');
+  </script>
   <!-- Si script.js ne charge pas, on enlève « js » : tout le contenu redevient visible -->
-  <script src="script.js" defer onerror="document.documentElement.classList.remove('js', 'loading')"></script>
+  <script src="script.js" defer onerror="document.documentElement.classList.remove('js')"></script>
+
+  <!-- Données structurées : elles expliquent à Google que la page contient une recette -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Recipe",
+    "name": "Farfalle tomate, ricotta et basilic",
+    "image": "https://leo28725-lab.github.io/larinetti-site/prototype-IA/images/recipe-tomato.webp",
+    "author": { "@type": "Organization", "name": "Larinetti" },
+    "recipeYield": "1",
+    "recipeIngredient": ["100 g de farfalle tomate","60 g de ricotta","Une poignée de tomates cerises","Basilic, huile d’olive, sel"],
+    "recipeInstructions": [
+      { "@type": "HowToStep", "text": "Plonge les farfalle dans l’eau bouillante salée. Mets les tomates à la poêle avec un filet d’huile." },
+      { "@type": "HowToStep", "text": "Écrase la ricotta avec une cuillère d’eau de cuisson, une pincée de sel et un peu d’huile." },
+      { "@type": "HowToStep", "text": "Égoutte, mélange avec la ricotta et les tomates, puis ajoute le basilic." }
+    ]
+  }
+  </script>
 </head>
 <body id="top">
 
+<!-- Visible seulement au clavier : saute le menu et va droit au contenu -->
 <a class="skip-link" href="#content">Aller au contenu</a>
-
-<!-- ============ ÉCRAN DE CHARGEMENT ============
-     Le logo se remplit de bas en haut, le relief glisse derrière.
-     <use> recopie les formes du logo du header, dessinées juste en dessous. -->
-<div class="loader" aria-hidden="true">
-  <div class="loader-logo">
-    <svg class="fill" viewBox="0 0 133 36"><use href="#shape-runner"/><use href="#shape-name" x="44" y="14"/></svg>
-  </div>
-</div>
 
 <!-- ============ HEADER ============ -->
 <header class="header">
@@ -58,135 +77,159 @@
     </svg>
   </a>
 
+  <!-- Menu ordinateur -->
+  <nav class="nav" aria-label="Menu principal">
+    <a href="#brand">La marque</a>
+    <a href="#products">Les goûts</a>
+    <a href="#recipes">Les recettes</a>
+    <a href="#find-us">Où nous trouver</a>
+  </nav>
+
+  <!-- Bouton burger, mobile seulement -->
   <button class="btn-burger" type="button" aria-expanded="false" aria-controls="menu" aria-label="Ouvrir le menu">
     <span></span><span></span><span></span>
   </button>
-
-  <nav class="menu" id="menu" aria-label="Menu principal">
-    <ul>
-      <li><a href="#brand">La marque</a></li>
-      <li><a href="#products">Les goûts</a></li>
-      <li><a href="#recipes">Les recettes</a></li>
-      <li><a href="#find-us">Où nous trouver</a></li>
-    </ul>
-  </nav>
 </header>
+
+<!-- ============ MENU MOBILE : ouvert et fermé par script.js (partie 1) ============ -->
+<div class="menu" id="menu">
+  <nav aria-label="Menu mobile">
+    <a href="#products">Nos produits</a>
+    <a href="#recipes">Nos recettes</a>
+    <a href="#story">Notre histoire</a>
+    <a href="#find-us">Où nous trouver</a>
+  </nav>
+  <div>
+    <p>Tu ne les trouves pas&nbsp;? Écris-nous.</p>
+    <a class="btn btn-light" href="mailto:bonjour@larinetti.example">bonjour@larinetti.example</a>
+  </div>
+</div>
 
 <main id="content">
 
-  <!-- ============ OUVERTURE ============
-       Le hero reste collé à l’écran. La section « why » passe par-dessus :
-       son bord haut est le fondu crème, invisible à l’arrivée : il dissout la photo
-       au défilement, puis le texte monte ligne par ligne. -->
+  <!-- .opening regroupe le hero et le constat : le hero reste collé en haut
+       pendant que le constat glisse par-dessus (position: sticky, dans style.css). -->
   <div class="opening">
 
-  <!-- ============ HERO ============ -->
-  <section class="hero">
-    <div class="hero-photo">
-      <img src="images/hero-runner.webp" width="960" height="1280" alt="Un coureur de dos, sur une route au pied d’une montagne" fetchpriority="high">
-    </div>
-    <div class="hero-content">
-      <h1 lang="it">
-        <span class="line"><span>Pasta</span></span>
-        <span class="line"><span>per</span></span>
-        <span class="line"><span>correre.</span></span>
-      </h1>
-      <div class="hero-bottom">
-        <p>Des pâtes pour ceux qui courent, et qui aiment manger.</p>
-        <a class="btn" href="#brand">Découvre-nous</a>
+    <!-- ============ HERO ============
+         <picture> : une photo en largeur sur ordinateur, une photo en hauteur sur mobile. -->
+    <section class="hero">
+      <picture>
+        <source media="(min-width: 768px)" srcset="images/hero-desktop.webp" width="1737" height="1280">
+        <img src="images/hero-mobile.webp" width="960" height="1011" alt="Un coureur de dos, sur une route au pied d’une montagne" fetchpriority="high">
+      </picture>
+      <div class="hero-content">
+        <h1 class="blur-title" lang="it">Pasta <br>per <br>correre.</h1>
+        <div class="hero-bottom">
+          <p>Des pâtes pour ceux qui courent, et qui aiment manger.</p>
+          <a class="btn" href="#brand">Découvre-nous</a>
+        </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- ============ LA MARQUE : le constat ============ -->
-  <section class="why" id="brand">
-    <div class="reveal">
-    <h2>Encore <br class="mobile">des pâtes <br>au beurre&nbsp;?</h2>
-    <div class="texts">
-      <p>Quand on prépare une course, on mange des pâtes trois ou quatre soirs par semaine. Au début, ça va. Au bout d’un mois, on les avale debout dans la cuisine, parce qu’il faut bien manger.</p>
-      <p>Nous aussi, on en a eu marre. Alors on a fait des farfalle qui ont déjà du goût avant que tu ajoutes la sauce.</p>
-    </div>
-    </div>
-  </section>
-
+    <!-- ============ LA MARQUE : le constat ============ -->
+    <section class="why" id="brand">
+      <h2 class="blur-title">Encore <br class="mobile">des pâtes <br>au beurre&nbsp;?</h2>
+      <div class="texts">
+        <p class="reveal">Quand on prépare une course, on mange des pâtes trois ou quatre soirs par semaine. Au début, ça va. Au bout d’un mois, on les avale debout dans la cuisine, parce qu’il faut bien manger.</p>
+        <p class="reveal">Nous aussi, on en a eu marre. Alors on a fait des farfalle qui ont déjà du goût avant que tu ajoutes la sauce.</p>
+      </div>
+    </section>
   </div>
 
-  <!-- ============ LE GOÛT : animé par le défilement (script.js, partie 7) ============ -->
-  <section class="taste">
-      <h2>
-        <span class="word-left">Le goût</span><br class="desktop">
-        <span class="word-left">est</span><br class="mobile">
-        <span class="word-right">dans</span><br class="desktop">
-        <span class="word-right">la pâte</span>
-      </h2>
-      <div class="farfalle-frame">
-        <img src="images/farfalle-tomato.webp" width="1200" height="799" alt="Des farfalle à la tomate, en gros plan" loading="lazy">
+  <!-- ============ LE GOÛT, LE TEMPS ============ -->
+  <section class="values">
+    <div class="value">
+      <div class="value-text">
+        <h2 class="blur-title">Le goût est dans la&nbsp;pâte</h2>
+        <p class="reveal">On mélange la tomate, l’épinard ou le cèpe au blé dur avant de façonner les pâtes. La saveur est donc dans la pâte elle-même, et tu la retrouves dès la première bouchée.</p>
       </div>
-      <div class="letters-text">
-        <p>Tomate, épinard ou cèpe&nbsp;: quel goût te tente&nbsp;? On mélange chaque ingrédient au blé dur avant de façonner les pâtes. La saveur est donc dans la pâte elle-même, et tu la retrouves dès la première bouchée.</p>
-        <p>La tomate apporte une note acidulée, l’épinard une touche végétale et le cèpe un parfum de sous-bois. Retrouve ta saveur préférée ou laisse-toi surprendre par celle que tu connais le moins.</p>
+      <div class="value-photo fade-image">
+        <picture>
+          <source media="(min-width: 768px)" srcset="images/farfalle.webp" width="1600" height="1020">
+          <img src="images/farfalle-mobile.webp" width="800" height="847" alt="Des farfalle à la tomate, en gros plan" loading="lazy">
+        </picture>
       </div>
+    </div>
+
+    <div class="value value-reverse">
+      <div class="value-text">
+        <h2 class="blur-title">Le temps <br class="mobile">fait les <br class="mobile">bonnes pâtes</h2>
+        <p class="reveal">Du blé dur, de l’eau, et de la tomate, de l’épinard ou du cèpe. Nous séchons nos pâtes lentement, à la manière des artisans italiens, pour qu’elles restent fermes à la cuisson.</p>
+      </div>
+      <div class="value-photo fade-image">
+        <picture>
+          <source media="(min-width: 768px)" srcset="images/dough.webp" width="1600" height="1066">
+          <img src="images/dough-mobile.webp" width="863" height="732" alt="Deux mains gantées pétrissent une pâte sur une planche en bois farinée" loading="lazy">
+        </picture>
+      </div>
+    </div>
   </section>
 
-  <!-- ============ LE TEMPS : animé par le défilement (script.js, partie 7) ============ -->
-  <section class="time">
-    <div class="chef-frame">
-      <img src="images/chef.webp" width="1200" height="800" alt="Un cuisinier goûte sa préparation au-dessus des casseroles" loading="lazy">
-    </div>
-    <div class="texts">
-      <h2>Le temps fait les bonnes pâtes</h2>
-      <p>Du blé dur et de l’eau. Nous séchons nos pâtes lentement, à la manière des artisans italiens, pour qu’elles restent fermes à la cuisson.</p>
-    </div>
-  </section>
-
-  <!-- ============ LA VALEUR, puis LA PHOTO DE COURSE ============
+  <!-- ============ L’HISTOIRE, puis LA PHOTO DE COURSE ============
        .scene reste collée à l’écran pendant qu’on traverse .race-track.
        La photo s’ouvre depuis le centre et recouvre le texte (script.js, partie 7). -->
-  <div class="race-track">
+  <div class="race-track" id="story">
   <div class="scene">
-  <section class="value">
-    <h2 class="letters-title">L’Histoire<br>se raconte</h2>
-    <div class="texts" data-reveal="up">
+  <section class="story">
+    <h2 class="blur-title">L’Histoire <br>se raconte</h2>
+    <div class="texts reveal">
       <p>Tu aimes courir. Tu aimes les pâtes. Larinetti est née pour réunir les deux.</p>
       <p>En 1930, Marinetti voulait bannir les pâtes&nbsp;: selon lui, elles nous ralentissaient. On a pris le pari inverse.<br>À l’entraînement, on aime aller vite. À table, on prend le temps de savourer une bonne assiette de pâtes.</p>
     </div>
   </section>
 
   <div class="race-photo">
-    <img src="images/race.webp" width="1930" height="972" alt="Une coureuse traverse une rue vide, vue d’en haut">
+    <picture>
+      <source media="(min-width: 768px)" srcset="images/race.webp" width="1994" height="1057">
+      <img src="images/race-mobile.webp" width="900" height="1031" alt="Une coureuse traverse une rue vide, vue d’en haut" loading="lazy">
+    </picture>
   </div>
   </div>
   </div>
+
+  <!-- ============ LES CHIFFRES ============
+       Ce que les pâtes apportent aux coureurs. &nbsp; empêche de séparer le nombre de son unité. -->
+  <section class="facts" aria-label="Nos pâtes en chiffres">
+    <p class="reveal"><strong>72&nbsp;g</strong> de glucides pour 100&nbsp;g de pâtes crues&nbsp;: l’énergie de ta sortie longue.</p>
+    <p class="reveal"><strong>12&nbsp;g</strong> de protéines pour 100&nbsp;g de pâtes crues&nbsp;: pour entretenir tes muscles.</p>
+    <p class="reveal"><strong>9&nbsp;min</strong> de cuisson&nbsp;: le dîner est vite prêt, même les soirs d’entraînement.</p>
+  </section>
 
   <!-- ============ PRODUITS ============ -->
   <section class="products" id="products">
-    <div class="section-header" data-reveal="up">
-      <p class="eyebrow">Farfalle, trois goûts</p>
-      <h2>Nos <br class="mobile">produits.</h2>
+    <div>
+      <p class="eyebrow reveal">Farfalle, trois goûts</p>
+      <h2 class="blur-title">Nos <br class="mobile">produits.</h2>
     </div>
-
-    <div class="range">
-      <article class="product-card" data-flavor="tomato">
-        <div class="studio"><img src="images/pack-tomato.webp" width="900" height="1125" alt="Paquet de farfalle Larinetti à la tomate" loading="lazy"></div>
+    <div class="product-list">
+      <article class="product">
+        <div class="studio fade-image">
+          <img src="images/pack-tomato.webp" width="720" height="900" alt="Paquet de farfalle Larinetti à la tomate, 500 g" loading="lazy">
+        </div>
         <div class="caption">
           <h3>Tomate</h3>
-          <p class="format">500 g</p>
+          <p class="weight">500 g</p>
           <p class="description">Un peu acides, elles vont avec presque tout.</p>
         </div>
       </article>
-      <article class="product-card" data-flavor="spinach">
-        <div class="studio"><img src="images/pack-spinach.webp" width="900" height="1125" alt="Paquet de farfalle Larinetti à l’épinard" loading="lazy"></div>
+      <article class="product">
+        <div class="studio fade-image">
+          <img src="images/pack-spinach.webp" width="720" height="900" alt="Paquet de farfalle Larinetti à l’épinard, 500 g" loading="lazy">
+        </div>
         <div class="caption">
           <h3>Épinard</h3>
-          <p class="format">500 g</p>
+          <p class="weight">500 g</p>
           <p class="description">Les plus douces, avec citron et parmesan.</p>
         </div>
       </article>
-      <article class="product-card" data-flavor="porcini">
-        <div class="studio"><img src="images/pack-porcini.webp" width="900" height="1125" alt="Paquet de farfalle Larinetti au cèpe" loading="lazy"></div>
+      <article class="product">
+        <div class="studio fade-image">
+          <img src="images/pack-porcini.webp" width="720" height="900" alt="Paquet de farfalle Larinetti au cèpe, 500 g" loading="lazy">
+        </div>
         <div class="caption">
           <h3>Cèpe</h3>
-          <p class="format">500 g</p>
+          <p class="weight">500 g</p>
           <p class="description">Les plus fortes en goût, pour les soirs de froid.</p>
         </div>
       </article>
@@ -194,113 +237,140 @@
   </section>
 
   <!-- ============ RECETTES ============
-       Un accordéon = un bouton avec aria-expanded, puis un .panel.
-       Pour ouvrir une étape au chargement : aria-expanded="true". -->
+       Trois photos-boutons. data-place dit où est la photo : main (au centre), left ou right.
+       Un clic ou un swipe met la photo au centre et affiche sa recette (script.js, partie 2). -->
   <section class="recipes" id="recipes">
-    <h2 data-reveal="up">Pas d’idée&nbsp;?<br>On t’en <br class="mobile">propose.</h2>
-    <div class="cards" tabindex="0" role="group" aria-label="Trois recettes">
+    <div class="recipes-inner">
+    <div class="recipes-content">
+      <h2 class="blur-title">Pas d’idée&nbsp;? <br>On t’en <br>propose</h2>
 
-      <article class="recipe-card">
-        <div class="recipe-photo"><img src="images/recipe-tomato.webp" width="900" height="1350" alt="Farfalle, tomates rôties et basilic dans un plat en terre" loading="lazy"></div>
-        <div class="text">
-          <h3>Farfalle tomate, ricotta et basilic</h3>
-          <ul class="ingredients">
-            <li>100 g de farfalle tomate</li>
-            <li>60 g de ricotta</li>
-            <li>Une poignée de tomates cerises</li>
-            <li>Basilic, huile d’olive, sel</li>
-          </ul>
-          <div class="accordion">
-            <h4><button type="button" aria-expanded="false">Départ</button></h4>
-            <div class="panel"><p>Plonge les farfalle dans l’eau bouillante salée. Mets les tomates à la poêle avec un filet d’huile.</p></div>
-            <h4><button type="button" aria-expanded="false">Mi-parcours</button></h4>
-            <div class="panel"><p>Écrase la ricotta avec une cuillère d’eau de cuisson, une pincée de sel et un peu d’huile.</p></div>
-            <h4><button type="button" aria-expanded="false">Arrivée</button></h4>
-            <div class="panel"><p>Égoutte, mélange avec la ricotta et les tomates, puis ajoute le basilic.</p></div>
+      <div class="dishes fade-image" role="group" aria-label="Choisis une recette">
+        <button class="dish" type="button" data-recipe="tomato" data-place="main" aria-pressed="true">
+          <img src="images/recipe-tomato.webp" width="900" height="1350" alt="Farfalle, tomates rôties et basilic dans un plat en terre" loading="lazy">
+          <span>Farfalle tomate, ricotta et basilic</span>
+        </button>
+        <button class="dish" type="button" data-recipe="spinach" data-place="right" aria-pressed="false">
+          <img src="images/recipe-spinach.webp" width="900" height="1350" alt="Farfalle, pois chiches, herbes et citron dans un bol" loading="lazy">
+          <span>Farfalle épinard, citron et pois chiches</span>
+        </button>
+        <button class="dish" type="button" data-recipe="porcini" data-place="left" aria-pressed="false">
+          <img src="images/recipe-porcini.webp" width="900" height="600" alt="Farfalle à la crème et aux champignons dans une assiette blanche" loading="lazy">
+          <span>Farfalle cèpe, champignons et crème</span>
+        </button>
+      </div>
+
+      <article class="recipe" id="recipe-tomato">
+        <h3>Farfalle tomate, ricotta et basilic</h3>
+        <div class="steps">
+          <div>
+            <h4>Ingrédients</h4>
+            <ul>
+              <li>100 g de farfalle tomate</li>
+              <li>60 g de ricotta</li>
+              <li>Une poignée de tomates cerises</li>
+              <li>Basilic, huile d’olive, sel</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Départ</h4>
+            <p>Plonge les farfalle dans l’eau bouillante salée. Mets les tomates à la poêle avec un filet d’huile.</p>
+          </div>
+          <div>
+            <h4>Mi-parcours</h4>
+            <p>Écrase la ricotta avec une cuillère d’eau de cuisson, une pincée de sel et un peu d’huile.</p>
+          </div>
+          <div>
+            <h4>Arrivée</h4>
+            <p>Égoutte, mélange avec la ricotta et les tomates, puis ajoute le basilic.</p>
           </div>
         </div>
       </article>
-
-      <article class="recipe-card">
-        <div class="recipe-photo"><img src="images/recipe-spinach.webp" width="900" height="1350" alt="Farfalle, pois chiches, herbes et quartiers de citron dans un bol" loading="lazy"></div>
-        <div class="text">
-          <h3>Farfalle épinard, citron et pois chiches</h3>
-          <ul class="ingredients">
-            <li>100 g de farfalle épinard</li>
-            <li>80 g de pois chiches cuits</li>
-            <li>Un demi-citron, du parmesan</li>
-            <li>Herbes fraîches, huile d’olive</li>
-          </ul>
-          <div class="accordion">
-            <h4><button type="button" aria-expanded="false">Départ</button></h4>
-            <div class="panel"><p>Plonge les farfalle dans l’eau bouillante salée. Rince les pois chiches.</p></div>
-            <h4><button type="button" aria-expanded="false">Mi-parcours</button></h4>
-            <div class="panel"><p>Fais chauffer les pois chiches à la poêle avec un filet d’huile d’olive.</p></div>
-            <h4><button type="button" aria-expanded="false">Arrivée</button></h4>
-            <div class="panel"><p>Égoutte, mélange, presse le citron, puis ajoute le parmesan et les herbes.</p></div>
+      <article class="recipe" id="recipe-spinach" hidden>
+        <h3>Farfalle épinard, citron et pois chiches</h3>
+        <div class="steps">
+          <div>
+            <h4>Ingrédients</h4>
+            <ul>
+              <li>100 g de farfalle épinard</li>
+              <li>80 g de pois chiches cuits</li>
+              <li>Un demi-citron, du parmesan</li>
+              <li>Herbes fraîches, huile d’olive</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Départ</h4>
+            <p>Plonge les farfalle dans l’eau bouillante salée. Rince les pois chiches.</p>
+          </div>
+          <div>
+            <h4>Mi-parcours</h4>
+            <p>Fais chauffer les pois chiches à la poêle avec un filet d’huile d’olive.</p>
+          </div>
+          <div>
+            <h4>Arrivée</h4>
+            <p>Égoutte, mélange, presse le citron, puis ajoute le parmesan et les herbes.</p>
           </div>
         </div>
       </article>
-
-      <article class="recipe-card">
-        <div class="recipe-photo"><img src="images/recipe-porcini.webp" width="900" height="600" alt="Farfalle à la crème et aux champignons dans une assiette blanche" loading="lazy"></div>
-        <div class="text">
-          <h3>Farfalle cèpe, champignons et crème</h3>
-          <ul class="ingredients">
-            <li>100 g de farfalle cèpe</li>
-            <li>120 g de champignons de Paris</li>
-            <li>3 cuillères à soupe de crème</li>
-            <li>Basilic, sel, poivre</li>
-          </ul>
-          <div class="accordion">
-            <h4><button type="button" aria-expanded="false">Départ</button></h4>
-            <div class="panel"><p>Plonge les farfalle dans l’eau bouillante salée. Fais dorer les champignons à la poêle.</p></div>
-            <h4><button type="button" aria-expanded="false">Mi-parcours</button></h4>
-            <div class="panel"><p>Baisse le feu, puis ajoute la crème et une cuillère d’eau de cuisson.</p></div>
-            <h4><button type="button" aria-expanded="false">Arrivée</button></h4>
-            <div class="panel"><p>Égoutte, verse les farfalle dans la poêle, mélange, puis ajoute le basilic.</p></div>
+      <article class="recipe" id="recipe-porcini" hidden>
+        <h3>Farfalle cèpe, champignons et crème</h3>
+        <div class="steps">
+          <div>
+            <h4>Ingrédients</h4>
+            <ul>
+              <li>100 g de farfalle cèpe</li>
+              <li>120 g de champignons de Paris</li>
+              <li>3 cuillères à soupe de crème</li>
+              <li>Basilic, sel, poivre</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Départ</h4>
+            <p>Plonge les farfalle dans l’eau bouillante salée. Fais dorer les champignons à la poêle.</p>
+          </div>
+          <div>
+            <h4>Mi-parcours</h4>
+            <p>Baisse le feu, puis ajoute la crème et une cuillère d’eau de cuisson.</p>
+          </div>
+          <div>
+            <h4>Arrivée</h4>
+            <p>Égoutte, verse les farfalle dans la poêle, mélange, puis ajoute le basilic.</p>
           </div>
         </div>
       </article>
     </div>
+    </div>
   </section>
 
-  <!-- ============ FAQ ============ -->
+  <!-- ============ QUESTIONS : l’accordéon est dans script.js (partie 3) ============ -->
   <section class="faq" id="questions">
-    <h2 data-reveal="left">Des<br>questions&nbsp;?</h2>
-    <div class="right">
+    <h2 class="blur-title">Des <br>questions&nbsp;?</h2>
+    <div>
       <div class="accordion">
-        <h3><button type="button" aria-expanded="false">Du goût, même sans sauce&nbsp;?</button></h3>
-        <div class="panel"><p>Oui. La tomate, l’épinard ou le cèpe est mélangé au blé dur avant de former les pâtes. Un filet d’huile d’olive, et tu as déjà un vrai plat.</p></div>
-        <h3><button type="button" aria-expanded="false">Je mange quoi avant une course&nbsp;?</button></h3>
-        <div class="panel"><p>Un plat simple, que tu connais déjà. 100 g de farfalle, une sauce légère, et à table pas trop tard. La veille, on ne teste rien de nouveau.</p></div>
-        <h3><button type="button" aria-expanded="false">Je les fais cuire combien de temps&nbsp;?</button></h3>
-        <div class="panel"><p>9 minutes, dans une grande casserole d’eau salée. Goûte une minute avant la fin&nbsp;: elles doivent rester fermes.</p></div>
-        <h3><button type="button" aria-expanded="false">Je les trouve où&nbsp;?</button></h3>
-        <div class="panel"><p>Dans les épiceries, les supermarchés et les magasins de running. Tu ne les vois pas au rayon pâtes&nbsp;? Écris-nous.</p></div>
+        <h3><button type="button" aria-expanded="false" aria-controls="answer-1">Du goût, même sans sauce&nbsp;?</button></h3>
+        <div class="panel" id="answer-1"><p>Oui. La tomate, l’épinard ou le cèpe est mélangé au blé dur avant de former les pâtes. Un filet d’huile d’olive, et tu as déjà un vrai plat.</p></div>
+        <h3><button type="button" aria-expanded="false" aria-controls="answer-2">Je mange quoi avant une course&nbsp;?</button></h3>
+        <div class="panel" id="answer-2"><p>Un plat simple, que tu connais déjà. 100 g de farfalle, une sauce légère, et à table pas trop tard. La veille, on ne teste rien de nouveau.</p></div>
+        <h3><button type="button" aria-expanded="false" aria-controls="answer-3">Je les fais cuire combien de temps&nbsp;?</button></h3>
+        <div class="panel" id="answer-3"><p>9 minutes, dans une grande casserole d’eau salée. Goûte une minute avant la fin&nbsp;: elles doivent rester fermes.</p></div>
+        <h3><button type="button" aria-expanded="false" aria-controls="answer-4">Je les trouve où&nbsp;?</button></h3>
+        <div class="panel" id="answer-4"><p>Dans les épiceries, les supermarchés et les magasins de running. Tu ne les vois pas au rayon pâtes&nbsp;? Écris-nous.</p></div>
       </div>
-      <a class="arrow-link" href="mailto:bonjour@larinetti.example">Une autre question&nbsp;? Écris-nous
-        <svg class="arrow" viewBox="0 0 18 15" aria-hidden="true"><path d="M1 7.5h15M10 1.5l6 6-6 6"/></svg>
-      </a>
+      <a class="arrow-link" href="mailto:bonjour@larinetti.example">Une autre question&nbsp;? Écris-nous <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 18l6-6-6-6"/></svg></a>
     </div>
   </section>
 </main>
 
 <!-- ============ FOOTER ============ -->
 <footer class="footer" id="find-us">
-  <!-- Le fond du footer : son bord haut se creuse puis rebondit (script.js, partie 7) -->
-  <svg class="wave" aria-hidden="true"><path/></svg>
   <div class="footer-top">
     <div class="contact">
-      <h2>Au rayon <br class="mobile">pâtes, <br class="desktop">ou <br class="mobile">en magasin<br>de running.</h2>
-      <p>Tu ne les trouves pas&nbsp;? Écris-nous à <span class="nowrap">bonjour@larinetti.example</span></p>
-      <a class="btn btn-light" href="mailto:bonjour@larinetti.example">Nous écrire
-        <svg class="arrow" viewBox="0 0 18 15" aria-hidden="true"><path d="M1 7.5h15M10 1.5l6 6-6 6"/></svg>
-      </a>
+      <h2 class="blur-title">Au rayon <br class="mobile">pâtes, <br class="desktop">ou <br class="mobile">en magasin <br>de running.</h2>
+      <p class="reveal">Tu ne les trouves pas&nbsp;? Écris-nous à <span class="nowrap">bonjour@larinetti.example</span></p>
+      <a class="btn btn-light btn-round" href="mailto:bonjour@larinetti.example">Nous écrire <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 18l6-6-6-6"/></svg></a>
     </div>
-    <nav class="links" aria-label="Liens du pied de page">
+    <nav class="footer-links" aria-label="Liens du pied de page">
       <ul>
-        <li><a href="#brand">Notre Histoire</a></li>
+        <li><a href="#story">Notre Histoire</a></li>
         <li><a href="#products">Nos produits</a></li>
         <li><a href="#recipes">Nos recettes</a></li>
       </ul>
@@ -312,9 +382,9 @@
       </ul>
     </nav>
   </div>
-  <p class="signature" aria-hidden="true">Larinetti</p>
+  <p class="signature blur-title" aria-hidden="true">Larinetti</p>
   <p class="copyright">© 2026 Larinetti. Projet étudiant.</p>
-  <div class="checkerboard" aria-hidden="true"></div>
+  <div class="checkerboard"></div>
 </footer>
 
 <!-- ============ RETOUR EN HAUT ============ -->

@@ -1,18 +1,15 @@
 /* ==========================================================
    LARINETTI
-   Mobile d'abord. Les règles de base sont pour le mobile,
-   les @media et les @keyframes sont tous à la fin.
-   Les valeurs viennent des maquettes Figma 390 et 1440 px.
+   Mobile d'abord : les règles de base sont pour le mobile (maquette 390 px),
+   puis les @media adaptent la page à l'ordinateur (maquette 1440 px).
+   Tous les @media et les @keyframes sont à la fin.
 
    Sommaire
-   1. Variables          7. Le temps, la valeur    13. Accordéon
-   2. Base               8. Photo de course        14. Apparitions
-   3. Boutons            9. Produits               15. Écran de chargement
-   4. Header et menu    10. Recettes               16. Media queries
-   5. Hero et reveal    11. FAQ                    17. Keyframes
-   6. Le goût           12. Footer
-
-   Points de rupture : 768 px (tablette) et 1024 px (ordinateur)
+   1. Variables          6. Le goût, le temps    11. Footer
+   2. Base               7. L'histoire           12. Retour en haut
+   3. Boutons et liens   8. Produits             13. Animations
+   4. Header et menu     9. Recettes             14. Media queries
+   5. Hero et constat   10. Questions            15. Keyframes
    ========================================================== */
 
 /* ---------- 1. Variables ---------- */
@@ -23,23 +20,20 @@
   --dark: #1B0B0C;
   --wine: #702027;
   --white: #FFFFFF;
-  --line: var(--dark);                          /* plus clair sur ordinateur */
 
   /* Polices */
   --font-title: "Jost", "Futura", sans-serif;
   --font-text: "Exo 2", system-ui, sans-serif;
 
-  /* Tailles fluides : la valeur Figma mobile en 390 px, la valeur desktop en 1440 px.
-     Le min(… vw) réduit les titres sous 390 px pour qu'ils ne débordent jamais. */
-  --t-h1: clamp(3rem, min(16.9vw, 2.31rem + 7.43vw), 9rem);              /* 66 → 144 */
-  --t-why: clamp(2rem, min(11.3vw, 1.54rem + 4.95vw), 6rem);        /* 44 → 96 */
-  --t-taste: clamp(2.25rem, min(12.3vw, 1.89rem + 4.57vw), 6rem);         /* 48 → 96 */
-  --t-time: clamp(1.75rem, min(9.2vw, 1.6rem + 2.67vw), 4rem);          /* 36 → 64 */
-  --t-h2: clamp(2rem, min(11.3vw, 2.29rem + 1.9vw), 4rem);               /* 44 → 64 */
-  --t-products: clamp(2rem, 1.94rem + 2.29vw, 4rem);                     /* 40 → 64 */
-  --t-h3: clamp(1.375rem, 1.24rem + .57vw, 1.75rem);                     /* 22 → 28 */
-  --t-intro: clamp(1.0625rem, 1.03rem + .38vw, 1.375rem);                /* 18 → 22 */
-  --t-text: clamp(1rem, .95rem + .19vw, 1.125rem);                      /* 16 → 18 */
+  /* Tailles de texte : clamp(minimum, valeur qui suit la largeur de l'écran, maximum).
+     À droite : la taille de la maquette mobile, puis celle de la maquette ordinateur.
+     min(… vw) réduit les titres sur les très petits téléphones, pour qu'ils ne débordent pas. */
+  --size-h1: clamp(2.5rem, 1.886rem + 4.571vw, 6rem);                    /* 48 → 96 */
+  --size-why: clamp(2rem, min(11.3vw, 1.543rem + 4.952vw), 6rem);        /* 44 → 96 */
+  --size-h2: clamp(2rem, min(11.3vw, 2.286rem + 1.905vw), 4rem);         /* 44 → 64 */
+  --size-h3: clamp(1.375rem, 1.236rem + .571vw, 1.75rem);                /* 22 → 28 */
+  --size-intro: clamp(1.125rem, 1.032rem + .381vw, 1.375rem);            /* 18 → 22 */
+  --size-text: clamp(1rem, .954rem + .19vw, 1.125rem);                   /* 16 → 18 */
 
   /* Espacements, multiples de 8 */
   --space-8: .5rem;
@@ -48,470 +42,449 @@
   --space-32: 2rem;
   --space-48: 3rem;
   --space-64: 4rem;
-  --space-96: 6rem;
-  --gutter: clamp(1.25rem, 6.86vw - .17rem, 6rem);  /* bords de page : 24 → 96 px */
+  --side: clamp(1.25rem, 6.857vw - .17rem, 6rem);    /* marge à gauche et à droite : 24 → 96 */
 
-  --h-header: 4rem;                                /* 64 px en mobile, 57 px sur ordinateur */
-  --screen: calc(100svh - var(--h-header));         /* la place qui reste sous le header */
-
-  /* Mouvement */
-  --ease: cubic-bezier(.16, 1, .3, 1);
+  --header-height: 4rem;
+  --screen: calc(100svh - var(--header-height));     /* la hauteur qui reste sous le header */
+  --ease: cubic-bezier(.16, 1, .3, 1);               /* départ rapide, arrivée douce */
 }
 
 /* ---------- 2. Base ---------- */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-/* Grands écrans : 1rem grandit avec la fenêtre, donc tout le site garde les proportions
-   de la maquette 1440. min(vw, svh) : on s'arrête avant de dépasser en hauteur.
-   Maximum 125% : au-delà, le zoom du navigateur n'agrandit presque plus le texte. */
-html { font-size: clamp(100%, min(1.111vw, 1.95svh), 125%); scroll-behavior: smooth; scroll-padding-top: var(--h-header); -webkit-text-size-adjust: 100%; }
+
+html {
+  /* Sur un très grand écran, 1rem grandit un peu : toute la page garde ses proportions */
+  font-size: clamp(100%, 1.111vw, 125%);
+  scroll-behavior: smooth;
+  scroll-padding-top: var(--header-height);          /* les ancres s'arrêtent sous le header */
+  -webkit-text-size-adjust: 100%;
+}
 body {
   background: var(--cream);
   color: var(--dark);
-  font: 400 var(--t-text) / 1.5 var(--font-text);
+  font: 400 var(--size-text) / 1.5 var(--font-text);
 }
-/* Coupe ce qui arrive des côtés. clip et non hidden : hidden casserait position: sticky */
-main { overflow-x: clip; }
+
+/* Chaque photo remplit son cadre sans être déformée */
 img { display: block; width: 100%; height: 100%; object-fit: cover; }
 ul { list-style: none; }
 a { color: inherit; text-decoration: none; }
 button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+
 h1, h2 { font-family: var(--font-title); text-transform: uppercase; }
-h1 { font-weight: 900; font-size: var(--t-h1); line-height: .98; letter-spacing: -.02em; }
-h2 { font-weight: 700; font-size: var(--t-h2); line-height: 1.04; }
-h3 { font: 600 var(--t-h3) / 1.2 var(--font-title); letter-spacing: -.01em; }
-.texts { display: grid; gap: var(--space-24); font-size: var(--t-intro); line-height: 1.45; }
+h1 { font-weight: 900; font-size: var(--size-h1); line-height: .88; letter-spacing: -.04em; }
+h2 { font-weight: 700; font-size: var(--size-h2); line-height: 1.04; }
+h3 { font: 600 var(--size-h3) / 1.2 var(--font-title); letter-spacing: -.01em; }
+
+/* Un bloc de paragraphes */
+.texts { display: grid; gap: var(--space-24); font-size: var(--size-intro); line-height: 1.45; }
 .nowrap { white-space: nowrap; }
 
-::selection { background: var(--red); color: var(--cream); }
-:focus-visible { outline: 3px solid var(--red); outline-offset: .25rem; border-radius: .25rem; }
-.hero :focus-visible, .recipes > .cards:focus-visible, .footer :focus-visible { outline-color: var(--cream); }
-
-/* Sauts de ligne réservés à un format */
+/* Sauts de ligne réservés à un seul format : <br class="mobile"> ou <br class="desktop"> */
 .desktop { display: none; }
 
-/* Texte lu par les lecteurs d'écran, invisible à l'œil */
-.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.skip-link { position: fixed; z-index: 30; top: .5rem; left: .5rem; padding: .75rem 1.25rem; background: var(--red); color: var(--cream); transform: translateY(-200%); }
+/* Contour visible au clavier (touche Tab) */
+:focus-visible { outline: 2px solid var(--red); outline-offset: 4px; border-radius: .25rem; }
+.hero :focus-visible, .menu :focus-visible, .recipes :focus-visible, .footer :focus-visible { outline-color: var(--cream); }
+
+.skip-link {
+  position: fixed; top: .5rem; left: .5rem; z-index: 30;
+  padding: .75rem 1.25rem;
+  background: var(--red); color: var(--cream);
+  transform: translateY(-200%);
+}
 .skip-link:focus { transform: none; }
 
-/* ---------- 3. Boutons ---------- */
+/* ---------- 3. Boutons et liens ---------- */
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: var(--space-16);
-  min-height: 3rem; padding: .25rem 2rem; border-radius: 2.5rem;
+  min-height: 3rem; padding: 0 1.6875rem;
+  border-radius: 2.5rem;
   background: var(--red); color: var(--cream);
   font-weight: 600; font-size: 1rem; line-height: 1.25;
-  transition: background-color .25s, transform .25s var(--ease);
+  transition: background-color .25s, color .25s;
 }
-.btn:active { transform: scale(.97); }
-.btn-light { min-height: 3.5rem; padding: .25rem 1.5rem .25rem 1.75rem; background: var(--cream); color: var(--red); }
-.arrow { width: 1.125rem; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform .35s var(--ease); }
+.btn-light { border-radius: .5rem; background: var(--cream); color: var(--red); }
+.btn-round { min-height: 3.5rem; border-radius: 2.5rem; }
 
-/* Retour en haut : rond, fixé en bas à droite en mobile (le texte est à gauche), à gauche sur ordinateur. script.js (partie 4) ajoute .visible après le hero. */
-.btn-top {
-  position: fixed; z-index: 15; right: 1rem; bottom: 1rem;
-  display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 50%;
-  background: var(--red); color: var(--white);
-  transition: background-color .25s, opacity .3s, transform .5s var(--ease), visibility 0s;
-}
-/* L'anneau blanc, décollé du bord de 2 px */
-.btn-top::before { content: ""; position: absolute; inset: .125rem; border: .09375rem solid; border-radius: 50%; }
-.btn-top svg { width: 1.5rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform .35s var(--ease); }
-.js .btn-top:not(.visible) { visibility: hidden; opacity: 0; transform: translateY(1rem); transition-delay: 0s, 0s, 0s, .3s; }
-/* Deux contours au clavier, pour rester visible sur le crème, le rouge et le sombre */
-.btn-top:focus-visible { outline-color: var(--dark); border-radius: 50%; box-shadow: 0 0 0 .25rem var(--cream); }
-.btn-top:active { transform: scale(.95); }
+.arrow { flex: none; width: 1.375rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform .3s var(--ease); }
+.arrow-link { display: inline-flex; align-items: center; gap: var(--space-8); min-height: 3rem; margin-top: var(--space-24); color: var(--red); font-weight: 600; font-size: clamp(1.0625rem, 1rem + .27vw, 1.25rem); }
 
 /* ---------- 4. Header et menu ---------- */
 .header {
-  position: sticky; top: 0; z-index: 20;             /* reste en haut pendant tout le défilement */
+  position: sticky; top: 0; z-index: 20;             /* reste en haut pendant le défilement */
   display: flex; align-items: center; justify-content: space-between;
-  height: var(--h-header); padding: 0 var(--gutter);
+  height: var(--header-height); padding: 0 var(--side);
   background: var(--cream);
 }
-.logo { position: relative; z-index: 2; display: flex; align-items: center; gap: .5rem; min-height: 3rem; }
+.logo { display: flex; align-items: center; gap: .5rem; min-height: 3rem; }
 .logo-runner { width: 2.25rem; height: 2.25rem; fill: var(--red); }
 .logo-name { width: 5.5625rem; height: .875rem; margin-top: .375rem; fill: var(--dark); }
+.nav { display: none; }                              /* menu ordinateur : voir les @media */
 
-.btn-burger { position: relative; z-index: 2; width: 3rem; height: 3rem; margin-right: -1rem; }
-.btn-burger span { position: absolute; left: .9375rem; width: 1.125rem; height: 2px; background: var(--dark); transition: transform .4s var(--ease), opacity .2s; }
-.btn-burger span:nth-child(1) { top: 1.125rem; }
-.btn-burger span:nth-child(2) { top: 1.4375rem; }
-.btn-burger span:nth-child(3) { top: 1.75rem; }
-.btn-burger[aria-expanded="true"] span:nth-child(1) { transform: translateY(.3125rem) rotate(45deg); }
-.btn-burger[aria-expanded="true"] span:nth-child(2) { opacity: 0; }
-.btn-burger[aria-expanded="true"] span:nth-child(3) { transform: translateY(-.3125rem) rotate(-45deg); }
+/* Le burger : trois traits qui forment une croix quand le menu est ouvert */
+.btn-burger { display: grid; place-content: center; gap: .1875rem; width: 3rem; height: 3rem; margin-right: -.75rem; }
+.btn-burger span { width: 1.125rem; height: 2px; background: var(--dark); transition: transform .3s var(--ease), opacity .2s; }
+.menu-open .btn-burger span:nth-child(1) { transform: translateY(calc(.1875rem + 2px)) rotate(45deg); }
+.menu-open .btn-burger span:nth-child(2) { opacity: 0; }
+.menu-open .btn-burger span:nth-child(3) { transform: translateY(calc(-.1875rem - 2px)) rotate(-45deg); }
 
-/* Mobile : le menu est un panneau plein écran qui descend sous le header */
+/* Le panneau rouge, plein écran. Fermé : invisible et juste au-dessus de l'écran. */
 .menu {
-  position: fixed; inset: 0; z-index: 1; overflow-y: auto;
-  padding: calc(var(--h-header) + var(--space-48)) var(--gutter) var(--space-32);
-  background: var(--cream);
-  visibility: hidden; clip-path: inset(0 0 100% 0);
-  transition: clip-path .55s var(--ease), visibility 0s .55s;
+  position: fixed; inset: 0; z-index: 19;
+  display: flex; flex-direction: column; justify-content: space-between; gap: var(--space-48);
+  overflow-y: auto;
+  padding: calc(var(--header-height) + 4.5rem) 1.5rem 3rem;
+  background: var(--red); color: var(--cream);
+  visibility: hidden; transform: translateY(-100%);
+  transition: transform .5s var(--ease), visibility .5s;
 }
-.menu.open { visibility: visible; clip-path: inset(0); transition: clip-path .55s var(--ease), visibility 0s; }
-.menu a { display: block; padding: .5rem 0; color: var(--red); font: 700 clamp(1.75rem, 9.5vw, 2.75rem) / 1.1 var(--font-title); text-transform: uppercase; letter-spacing: -.01em; }
-.menu li { transform: translateY(1.5rem); opacity: 0; transition: transform .5s var(--ease), opacity .3s; }
-.menu.open li { transform: none; opacity: 1; transition-delay: calc(.1s + var(--i, 0) * .06s); }
-.menu li:nth-child(2) { --i: 1; } .menu li:nth-child(3) { --i: 2; } .menu li:nth-child(4) { --i: 3; }
+.menu nav { display: grid; justify-items: start; gap: 1rem; }
+.menu nav a { padding: .375rem 0; font: 700 2.125rem / 1.2 var(--font-title); }
+.menu p { margin-bottom: 1.75rem; font-size: 1.125rem; }
 
-/* Sans JavaScript, le bouton ne peut rien ouvrir : on affiche les liens du footer */
-html:not(.js) .btn-burger { display: none; }
+/* Les liens montent l'un après l'autre */
+.menu nav a { opacity: 0; transform: translateY(1.5rem); transition: transform .5s var(--ease), opacity .3s; }
+.menu-open .menu nav a { opacity: 1; transform: none; transition-delay: calc(.1s + var(--i, 0) * .06s); }
+.menu nav a:nth-child(2) { --i: 1; }
+.menu nav a:nth-child(3) { --i: 2; }
+.menu nav a:nth-child(4) { --i: 3; }
 
-/* ---------- 5. Hero et reveal ----------
-   .hero reste collé (sticky) pendant que .why passe par-dessus.
-   Le fondu est le ::before de .why. script.js (partie 7) règle sa hauteur, --fade :
-   0 à l'arrivée, puis elle grandit au défilement.
-   Il coupe aussi le texte en lignes : 1 s après l'arrivée du titre, elles montent
-   une par une, chacune derrière son cache. */
+.menu-open { overflow: hidden; }                     /* la page derrière ne défile plus */
+.menu-open .menu { visibility: visible; transform: none; }
+/* Menu ouvert : le header devient un rectangle arrondi posé sur le rouge */
+.header { clip-path: inset(0 round 0); transition: clip-path .3s; }
+.menu-open .header { clip-path: inset(6px 6px 0 round .5rem); }
+
+/* ---------- 5. Hero et constat ----------
+   Le hero est collé (sticky). Le constat, posé au-dessus, le recouvre quand on défile. */
 .hero {
-  position: sticky; top: var(--h-header);
-  display: grid; align-items: center; overflow: hidden;
-  height: var(--screen); min-height: 33rem;   /* header + hero = tout l'écran */
+  position: sticky; top: var(--header-height);
+  display: grid; align-items: end;
+  height: var(--screen); min-height: 30rem;
+  overflow: hidden;
   background: var(--dark); color: var(--cream);
 }
-.hero-photo { position: absolute; inset: 0; overflow: hidden; }
-.hero-photo img { object-position: 41% 0; will-change: transform; }
-.hero-content { position: relative; display: grid; gap: var(--space-32); padding: 0 1rem 18svh; text-align: center; }
-.hero-bottom { display: grid; justify-items: center; gap: var(--space-16); }
-.hero-bottom p { max-width: 17em; }
+.hero img { position: absolute; inset: 0; object-position: 41% 50%; animation: zoom-out 1.8s var(--ease); }
+/* Un voile sombre entre la photo et le texte, pour bien lire */
+.hero::after { content: ""; position: absolute; inset: 35% 0 0; background: linear-gradient(transparent, rgb(27 11 12 / .44) 45%); }
+.hero-content { position: relative; z-index: 1; display: grid; gap: var(--space-16); padding: 0 1rem min(8rem, 17svh); }
+.hero-bottom { display: grid; justify-items: start; gap: var(--space-16); animation: appear .8s .4s both; }
+.hero-bottom p { max-width: 22rem; font-size: var(--size-intro); line-height: 1.45; }
 
-/* Entrée du hero : les lignes montent derrière un cache. La marge laisse la place aux accents. */
-.line { display: block; overflow: clip; padding: .16em .04em .04em; margin: -.16em -.04em -.04em; }
-.line > span { display: inline-block; }
-.js h1 .line > span { animation: rise 1s var(--ease) both; }
-.js h1 .line:nth-child(2) > span { animation-delay: .1s; }
-.js h1 .line:nth-child(3) > span { animation-delay: .2s; }
-.js .hero-bottom { animation: appear .8s .55s both; }
-.js .hero-photo { animation: zoom-out 1.8s var(--ease) both; }
-
-.why { position: relative; z-index: 1; padding: 0 var(--gutter); background: var(--cream); text-align: center; }
+.why {
+  position: relative; z-index: 1;                    /* passe devant le hero */
+  display: grid; justify-items: center; gap: var(--space-24);
+  padding: 7.7rem var(--side);
+  background: var(--cream);
+  text-align: center;
+}
+/* Le fondu crème en bas de la photo. script.js change --fade : 0 au départ (invisible), puis il grandit quand on défile.
+   On l'étire avec transform : changer height ferait « sauter » la page aux yeux de Google. */
 .why::before {
-  content: ""; position: absolute; left: 0; right: 0; bottom: calc(100% - 1px); height: var(--fade, 0px); pointer-events: none;
+  content: ""; position: absolute; left: 0; right: 0; bottom: 99.9%; height: 85svh; pointer-events: none;
+  transform: scaleY(var(--fade, 0)); transform-origin: bottom;
   background: linear-gradient(to top, var(--cream), rgb(250 233 233 / .92) 14%, rgb(250 233 233 / .6) 34%, rgb(250 233 233 / .22) 62%, rgb(250 233 233 / 0));
 }
-/* Le texte remplit l'écran avant la section rouge */
-.reveal { display: grid; justify-items: center; align-content: center; gap: var(--space-24); min-height: var(--screen); padding-block: var(--space-48); }
-/* Une ligne = un cache (.row) et son texte. La marge garde la place des accents. */
-.row { display: block; overflow: clip; white-space: nowrap; padding: .25em .1em .1em; margin: -.25em -.1em -.1em; }
-.row > span { display: inline-block; transform: translateY(130%); transition: transform 1s var(--ease) calc(var(--i) * .12s); }
-.seen > .row > span { transform: none; }
-.why h2 { color: var(--red); font-size: var(--t-why); line-height: 1.14; letter-spacing: -.015em; }
-.why .texts { max-width: 53.625rem; font-size: clamp(1rem, .86rem + .57vw, 1.375rem); line-height: 1.5; }
+.why h2 { color: var(--red); font-size: var(--size-why); line-height: 1.14; letter-spacing: -.015em; }
+.why .texts { max-width: 53.625rem; font-size: clamp(1rem, .861rem + .571vw, 1.375rem); line-height: 1.5; }
 
-/* ---------- 6. Le goût ----------
-   La section n'est jamais bloquée : elle défile normalement avec la page.
-   script.js (partie 7) regarde où elle est dans l'écran et fait bouger le titre, la photo et les lettres. */
-.taste { display: grid; gap: var(--space-48); overflow: hidden; padding: var(--space-64) var(--space-16); background: var(--red); color: var(--cream); }
-.taste h2 { font-size: var(--t-taste); line-height: 1.16; letter-spacing: -.01em; white-space: nowrap; }
-.taste h2 span { display: inline-block; }
-.farfalle-frame { min-height: 0; display: grid; place-items: center; }
-.farfalle-frame img { width: min(90%, 20rem); height: auto; aspect-ratio: 316 / 347; border-radius: 1rem; transform: rotate(5.7deg); }
-.letters-text { display: grid; gap: 1.5em; font-weight: 500; font-size: 1rem; line-height: 1.5; }
-.word { white-space: nowrap; }
-.word span { transition: opacity .3s linear; }      /* adoucit les crans de la molette */
+/* ---------- 6. Le goût, le temps ---------- */
+.values { overflow: clip; display: grid; gap: .375rem; padding: var(--space-64) 1.125rem; background: var(--red); color: var(--cream); }
+.value { display: grid; gap: .375rem; }
+.value-text { display: grid; gap: 1.25rem; padding: var(--space-48) 1.125rem; }
+.value h2 { text-wrap: balance; font-weight: 900; font-size: min(9.7vw, 2.375rem); line-height: 1.16; letter-spacing: -.01em; }
+.value p { font-size: 1.125rem; }
+.value-photo { aspect-ratio: 354 / 400; }
+.value-photo img { border-radius: .5rem; }
+.value-reverse .value-photo { overflow: hidden; border-radius: .5rem; aspect-ratio: 354 / 300; }
 
-/* ---------- 7. Le temps, puis la valeur ---------- */
-.time { display: grid; align-content: center; gap: 3.5rem; min-height: var(--screen); padding: 6.125rem var(--space-16) 7.875rem; background: var(--dark); color: var(--cream); text-align: center; }
-.time h2 { font-size: var(--t-time); line-height: 1.16; }   /* place pour l'accent de « pâtes » */
-.time .texts { gap: 2.25rem; font-size: clamp(1.125rem, 1.2rem + .19vw, 1.375rem); line-height: 1.5; }
-/* Les mots du titre montent un par un derrière un cache. La marge garde la place de l'accent. */
-.rising-word { display: inline-block; overflow: clip; padding: .2em .03em .06em; margin: -.2em -.03em -.06em; }
-.rising-word > span { display: inline-block; }
-.chef-frame { justify-self: center; width: 96.5%; transform: rotate(-3.5deg); border-radius: .375rem; overflow: hidden; aspect-ratio: 345 / 231; }
-.chef-frame img { transform: scale(1.12); }
-.chef-frame, .chef-frame img, .time { will-change: transform; }
+/* ---------- 7. L'histoire et la photo de course ---------- */
+.story { display: grid; gap: var(--space-32); padding: 4.5rem var(--side); background: var(--cream); }
+.story h2 { color: var(--red); }
+.story .texts { gap: var(--space-32); }
+.race-photo { overflow: hidden; aspect-ratio: 390 / 551; }
 
-.value { display: grid; align-content: center; gap: var(--space-32); min-height: var(--screen); padding: 4.5rem var(--gutter); }
-.value h2 { color: var(--red); }
-/* Les lettres apparaissent une par une, en 1 s au total :
-   la dernière part à .5s et met .5s à apparaître. --i : numéro de la lettre, --n : celui de la dernière. */
-.letter { opacity: 0; transition: opacity .5s cubic-bezier(.45, .03, .515, .955) calc(var(--i) / var(--n) * .5s); }
-.seen .letter { opacity: 1; }
-.value .texts { gap: var(--space-32); }
+/* Les trois chiffres : l'un sous l'autre sur mobile, côte à côte sur ordinateur.
+   La marge du bas s'ajoute à celle de « Nos produits », juste après. */
+.facts { display: flex; flex-direction: column; gap: 2.5rem; padding: 5rem var(--side) var(--space-32); background: var(--cream); text-align: center; text-wrap: balance; }
+.facts strong { display: block; margin-bottom: var(--space-8); color: var(--red); font: 700 var(--size-h2) / 1.12 var(--font-title); }
 
-/* ---------- 8. Photo de course ----------
-   .race-track est très haute, .scene reste collée à l'écran pendant qu'on la traverse.
-   Dans le fichier image, la coureuse est exactement au milieu : elle reste donc centrée partout.
-   La photo part d'une taille nulle au centre, donc on ne la voit pas au début.
-   script.js (partie 7) l'agrandit et la redresse jusqu'à remplir l'écran. */
-.race-photo { height: clamp(26rem, 141.3vw, 34.5rem); overflow: hidden; }
-.race-photo img { will-change: transform; }
-
-/* ---------- 9. Produits ---------- */
-.products { padding: clamp(4rem, 2.7rem + 5.33vw, 7.5rem) var(--gutter); }
+/* ---------- 8. Produits ---------- */
+.products { padding: var(--space-64) var(--side); background: var(--cream); }
 .eyebrow { margin-bottom: var(--space-8); font-weight: 600; font-size: 1rem; line-height: 1.3; }
-.products h2 { color: var(--red); font-size: var(--t-products); }
-.range { display: grid; gap: 2.5rem; margin-top: var(--space-32); }
-.studio { display: grid; place-items: center; padding-top: 1rem; aspect-ratio: 342 / 360; overflow: hidden; border-radius: .25rem; background: linear-gradient(transparent 62%, rgb(27 11 12 / .05) 80%, rgb(27 11 12 / .02)) var(--white); }
+.products h2 { color: var(--red); font-size: clamp(2.25rem, 2.129rem + 2.286vw, 4rem); }      /* 40 → 64 */
+.product-list { display: grid; gap: 2.5rem; margin-top: var(--space-32); }
+
+/* Le studio : un fond clair avec une ombre légère au sol */
+.studio {
+  display: grid; place-items: center; overflow: hidden;
+  aspect-ratio: 342 / 360; padding-top: 1rem; border-radius: .25rem;
+  background: linear-gradient(transparent 62%, rgb(27 11 12 / .05) 80%, rgb(27 11 12 / .02)) var(--white);
+}
 .studio img { width: 75%; height: auto; transition: transform .7s var(--ease); }
-.caption { display: grid; grid-template-columns: 1fr auto; gap: .25rem .75rem; align-items: start; margin-top: .75rem; }
-.format { grid-row: span 2; padding: .375rem .625rem; border: 1px solid var(--dark); border-radius: .25rem; font-weight: 600; font-size: 1rem; line-height: 1.3; white-space: nowrap; }
 
-/* Les paquets arrivent l'un après l'autre */
-.js .studio.waiting img { transform: translateY(70%) rotate(8deg); }
+.caption { display: grid; grid-template-columns: 1fr auto; gap: .25rem 1rem; align-items: start; margin-top: .75rem; }
+.weight { grid-row: span 2; padding: .375rem .625rem; border: 1px solid; border-radius: .25rem; font-weight: 600; font-size: 1rem; line-height: 1.3; }
 
-/* ---------- 10. Recettes ---------- */
-.recipes { --gutter: clamp(1rem, 7.62vw - .86rem, 6rem); padding: clamp(2rem, 8.38vw - .04rem, 7.5rem) 0; background: var(--dark); color: var(--cream); }
-.recipes > h2 { padding: 0 var(--gutter); margin-bottom: var(--space-16); line-height: 1.08; }
-.ingredients { line-height: 1.5; }
-/* Mobile et tablette : les cartes défilent sur le côté */
-.cards { display: flex; gap: var(--space-16); overflow-x: auto; padding: 0 var(--gutter); scroll-padding-inline: var(--gutter); scroll-snap-type: x mandatory; scrollbar-width: none; }
-.cards::-webkit-scrollbar { display: none; }
-.cards:focus-visible { outline-offset: -3px; }
-.recipe-card { flex: 0 0 min(18.5rem, 84vw); scroll-snap-align: start; overflow: hidden; border-radius: .25rem; background: var(--cream); color: var(--dark); }
-.recipe-photo { height: 15rem; overflow: hidden; }
-.recipe-photo img { transition: transform .9s var(--ease); }
-.recipe-card .text { display: grid; gap: var(--space-16); padding: 1.25rem 1.25rem 1rem; }
-.ingredients li + li { margin-top: .5rem; }
+/* ---------- 9. Recettes ----------
+   container-type permet d'utiliser cqw : 1cqw = 1 % de la largeur du bloc .recipes-content.
+   .recipes-inner est le fond rouge, .recipes-content son contenu. */
+.recipes { padding: var(--space-32) 0; background: var(--cream); color: var(--cream); }
+.recipes-content { container-type: inline-size; position: relative; }
+.recipes-inner { overflow: hidden; padding: 3.5rem 0; border-radius: .5rem; background: var(--red); }
+.recipes h2 { padding: 0 1.125rem; font-weight: 900; font-size: min(9.7vw, 2.375rem); line-height: 1.16; letter-spacing: -.01em; }
 
-/* ---------- 11. FAQ ---------- */
-.faq { display: grid; gap: var(--space-24); padding: clamp(4rem, 3.07rem + 3.81vw, 6.5rem) var(--gutter); }
+/* Les trois photos : placées en absolu dans .dishes, selon leur data-place */
+.dishes {
+  position: relative; height: 92.6cqw; margin: 9.3rem 0 2.875rem;
+  touch-action: pan-y pinch-zoom;                    /* le doigt défile la page de haut en bas, script.js gère gauche et droite */
+  transform: translateX(var(--drag, 0)); transition: transform .6s var(--ease);
+}
+.dishes.swiping { transition: none; }                /* pendant le swipe, les photos suivent le doigt sans retard */
+.dish { position: absolute; transition: left .6s var(--ease), top .6s var(--ease), width .6s var(--ease); }
+.dish img { height: auto; aspect-ratio: 5 / 6; border-radius: .5rem; transition: transform .6s var(--ease); }
+.dish[data-place="main"] { z-index: 1; left: 14.1cqw; top: 0; width: 71.8cqw; }
+.dish[data-place="left"] { left: -19.7cqw; top: 11.8cqw; width: 57.4cqw; }
+.dish[data-place="right"] { left: 79.7cqw; top: 9.2cqw; width: 64.4cqw; }
+.dish[data-place="main"] img { aspect-ratio: 600 / 780; }
+/* Le nom du plat : caché à l'œil sur mobile, mais lu par les lecteurs d'écran */
+.dish span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+.recipe { padding: 0 1.125rem; animation: appear .5s; }
+.recipe h3 { width: 13.5rem; margin: 0 1rem 6.5rem auto; font-weight: 700; font-size: 1.625rem; line-height: 1.18; }
+.recipe h4 { margin-bottom: var(--space-8); font: 700 1.375rem / 1.18 var(--font-title); }
+.steps { display: grid; gap: var(--space-32); font-size: 1.125rem; }
+
+/* L'attribut hidden gagne toujours sur un display: grid ou block */
+[hidden] { display: none !important; }
+
+/* ---------- 10. Questions ---------- */
+.faq { display: grid; gap: var(--space-24); padding: var(--space-64) var(--side); background: var(--cream); }
 .faq h2 { color: var(--red); }
-.arrow-link { display: inline-flex; align-items: center; gap: var(--space-8); min-height: 3rem; margin-top: var(--space-24); color: var(--red); font-weight: 600; font-size: clamp(1.0625rem, 1rem + .27vw, 1.25rem); }
-
-/* ---------- 12. Footer ---------- */
-.footer { --gutter: clamp(1rem, 7.24vw - .51rem, 6rem); position: relative; overflow-x: clip; padding: clamp(2.25rem, 8vw + .3rem, 7.5rem) var(--gutter) 0; background: var(--dark); color: var(--cream); }
-/* Pendant le rebond, le fond uni laisse la place à la vague dessinée en SVG */
-.wave { display: none; position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; fill: var(--dark); pointer-events: none; }
-.footer.bounce { background: none; }
-.footer.bounce .wave { display: block; }
-.footer > :not(.wave) { position: relative; }
-.footer-top { display: grid; gap: 2.25rem; }
-.contact { display: grid; gap: var(--space-32); justify-items: start; }
-.contact h2 { line-height: 1.08; letter-spacing: -.03em; }
-.contact p { max-width: 22em; font-size: var(--t-intro); line-height: 1.45; }
-.links ul { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 var(--space-24); }
-.links a { display: inline-flex; align-items: center; min-height: 3rem; font-weight: 600; font-size: 1rem; text-underline-offset: .375rem; text-decoration: underline transparent; transition: text-decoration-color .25s; }
-.links a:hover { text-decoration-color: currentColor; }
-.signature { margin-top: 2.25rem; font: 900 calc((100vw - 2 * var(--gutter)) * .183) / 1 var(--font-title); letter-spacing: -.02em; text-align: center; text-transform: uppercase; white-space: nowrap; }
-.signature span { display: inline-block; }
-.js .signature { overflow: clip; }
-.js .signature span { transform: translateY(110%); transition: transform .9s var(--ease) calc(var(--i) * .05s); }
-.js .signature.seen span { transform: none; }
-.copyright { margin: var(--space-8) 0 var(--space-32); font-size: 1rem; text-align: center; text-transform: uppercase; }
-/* Damier d'arrivée : deux rangées de carreaux, dessinées en CSS.
-   script.js change --slide pour le faire avancer avec la page. */
-.checkerboard { --c: clamp(2.0625rem, 1.34rem + 2.95vw, 4rem); height: calc(var(--c) * 2); margin: 0 calc(var(--gutter) * -1); background: repeating-conic-gradient(var(--cream) 0 25%, var(--dark) 0 50%) var(--slide, 0px) 0 / calc(var(--c) * 2) calc(var(--c) * 2); }
-
-/* ---------- 13. Accordéon (recettes et FAQ) ---------- */
-.accordion button { position: relative; display: block; width: 100%; min-height: 3.5rem; padding: .875rem 2rem .875rem 0; border-top: 1px solid var(--line); text-align: left; font: 600 clamp(1.125rem, 1.08rem + .19vw, 1.25rem) / 1.4 var(--font-text); }
-.accordion button::before, .accordion button::after { content: ""; position: absolute; right: 0; top: 1.6875rem; width: 1rem; height: 2px; background: var(--red); transition: transform .4s var(--ease); }
+.accordion h3 { font: inherit; letter-spacing: 0; }
+.accordion button { position: relative; width: 100%; padding: 1.5rem 0 1.5rem 2.5rem; text-align: left; font: 600 clamp(1.125rem, 1.08rem + .19vw, 1.25rem) / 1.4 var(--font-text); }
+/* Le + est fait de deux traits. Question ouverte : le trait vertical se couche, il reste un −. */
+.accordion button::before, .accordion button::after { content: ""; position: absolute; left: 0; top: 2.25rem; width: 1rem; height: 2px; background: var(--red); transition: transform .3s var(--ease); }
 .accordion button::after { transform: rotate(90deg); }
-.accordion button[aria-expanded="true"]::after { transform: rotate(0); }
-.accordion h3, .accordion h4 { font: inherit; letter-spacing: 0; }
-/* Astuce : une grille sait animer sa hauteur de 0fr à 1fr */
-.panel { display: grid; grid-template-rows: 1fr; }
-.panel > p { overflow: hidden; min-height: 0; }
-.panel > p::after { content: ""; display: block; height: 1rem; }
+.accordion button[aria-expanded="true"]::after { transform: none; }
+/* La réponse s'ouvre en douceur : une grille sait animer la hauteur de sa ligne, de 0fr à 1fr */
+.panel { display: grid; grid-template-rows: 1fr; padding-left: 2.5rem; }
+.panel p { overflow: hidden; min-height: 0; margin-top: -1rem; }
+.panel p::after { content: ""; display: block; height: 1.5rem; }
 .js .panel { transition: grid-template-rows .45s var(--ease), visibility 0s; }
 .js :has(> [aria-expanded="false"]) + .panel { grid-template-rows: 0fr; visibility: hidden; transition-delay: 0s, .45s; }
+/* Une ligne sous chaque question */
+.accordion h3:not(:first-child) { border-top: 1px solid var(--line, var(--dark)); }
+.accordion { border-bottom: 1px solid var(--line, var(--dark)); }
 
-.faq .accordion { border-bottom: 1px solid var(--line); }
-.faq .accordion h3:first-child button { border-top: 0; }
-.faq .accordion button { padding: 1.5rem 0 1.5rem 2.5rem; }
-.faq .accordion button::before, .faq .accordion button::after { right: auto; left: 0; top: 2.3125rem; }
+/* ---------- 11. Footer ---------- */
+.footer { padding: 2.25rem var(--side) 0; background: var(--dark); color: var(--cream); }
+.footer-top { display: grid; gap: 2.25rem; }
+.contact { display: grid; justify-items: start; gap: var(--space-32); }
+.contact h2 { line-height: 1; letter-spacing: -.03em; }
+.contact p { max-width: 30rem; font-size: var(--size-intro); line-height: 1.45; }
+.footer-links ul { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 1.375rem; margin: 0 -.75rem; }
+.footer-links a { position: relative; display: inline-flex; align-items: center; min-height: 3rem; font-weight: 600; font-size: 1rem; }
 
-.faq .panel { padding-left: 2.5rem; }
-.faq .panel > p { max-width: 34em; }
-.faq .panel > p::after { height: 1.5rem; }
+/* Le trait sous le lien, au survol : il entre à gauche et sort à droite */
+.footer-links a::after { content: ""; position: absolute; left: 0; right: 0; bottom: .625rem; height: 2px; background: currentColor; transform: scaleX(0); transform-origin: right; transition: transform .35s var(--ease); }
 
-/* ---------- 14. Apparitions au défilement ----------
-   Dans le HTML : data-reveal="up" ou "left".
-   script.js (partie 6) ajoute la classe .seen à l'arrivée dans l'écran. */
-.js [data-reveal] { transition: opacity .8s, transform 1s var(--ease); }
-.js [data-reveal]:not(.seen) { opacity: 0; }
-.js [data-reveal="up"]:not(.seen) { transform: translateY(2.5rem); }
-.js [data-reveal="left"]:not(.seen) { transform: translateX(-3.75rem); }
+/* Le grand nom prend toute la largeur : sa taille dépend de la largeur de l'écran */
+.signature { margin-top: 2.25rem; text-align: center; text-transform: uppercase; white-space: nowrap; font: 900 calc((100vw - 2 * var(--side)) * .183) / 1 var(--font-title); letter-spacing: -.01em; }
+.copyright { margin: var(--space-8) 0 var(--space-32); font-size: 1rem; text-align: center; }
 
-/* ---------- 15. Écran de chargement ----------
-   Le logo se remplit de bas en haut en 2,5 s, puis le panneau rouge se lève.
-   Tant que <html> a la classe « loading », la page ne défile pas et le hero attend. */
-.loader {
-  position: fixed; inset: 0; z-index: 40;
-  display: none; place-items: center; overflow: hidden;
-  background: var(--red);
-  transition: clip-path .8s cubic-bezier(.76, 0, .24, 1), visibility 0s .8s;
+/* Le damier d'arrivée, dessiné en CSS */
+.checkerboard {
+  --square: clamp(2.0625rem, 1.34rem + 2.95vw, 4rem);       /* la taille d'un carreau */
+  height: calc(var(--square) * 2);
+  margin: 0 calc(var(--side) * -1);
+  background: repeating-conic-gradient(var(--cream) 0 25%, var(--dark) 0 50%) 0 0 / calc(var(--square) * 2) calc(var(--square) * 2);
 }
-.js .loader { display: grid; }
-html:not(.loading) .loader { clip-path: inset(0 0 100%); visibility: hidden; }
-/* Le relief bouge en parallaxe, en deux mouvements qui s'additionnent :
-   transform : il glisse sans arrêt ; translate : il suit la souris (script.js, partie 8).
-   Il dépasse de l'écran (inset négatif) pour ne jamais montrer son bord. */
-.loader::before {
-  content: ""; position: absolute; inset: -18rem; opacity: .4;
-  background: url("images/relief.webp") center / 64rem;
-  translate: calc(var(--mouseX, 0) * -2.5rem) calc(var(--mouseY, 0) * -2.5rem);
-  transition: translate .8s var(--ease);
-  animation: drift 8s linear both;
-  will-change: transform, translate;
-}
-/* Le logo est au premier plan : il suit la souris dans l'autre sens, et moins loin */
-.loader-logo {
-  position: relative; width: min(68vw, 34rem);
-  translate: calc(var(--mouseX, 0) * .75rem) calc(var(--mouseY, 0) * .75rem);
-  transition: translate .8s var(--ease);
-}
-.loader-logo svg { display: block; width: 100%; fill: var(--cream); }
-.loader-logo .fill { animation: fill-up 2.5s cubic-bezier(.45, 0, .55, 1) both; }
-/* À la sortie, le logo monte plus vite que le relief */
-html:not(.loading) .loader::before { translate: 0 -12svh; }
-html:not(.loading) .loader-logo { translate: 0 -32svh; }
 
-html.loading { overflow: hidden; scrollbar-gutter: stable; background: var(--red); }
-.loading h1 .line > span, .loading .hero-bottom, .loading .hero-photo { animation-play-state: paused; }
+/* ---------- 12. Retour en haut ---------- */
+.btn-top {
+  position: fixed; right: 1rem; bottom: 1rem; z-index: 15;
+  display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 50%;
+  background: var(--red); color: var(--white);
+  visibility: hidden; opacity: 0; transform: translateY(1rem);      /* script.js ajoute .visible */
+  transition: opacity .3s, visibility .3s, transform .35s var(--ease), background-color .25s;
+}
+.btn-top.visible { visibility: visible; opacity: 1; transform: none; }
+.btn-top::before { content: ""; position: absolute; inset: 2px; border: 1.5px solid; border-radius: 50%; }
+.btn-top svg { width: 1.5rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform .35s var(--ease); }
+.btn-top:focus-visible { border-radius: 50%; outline-color: var(--dark); box-shadow: 0 0 0 4px var(--cream); }
 
-/* ---------- 16. Media queries ----------
-   Toutes à la fin : à priorité égale, la dernière règle gagne. L'ordre compte. */
+/* ---------- 13. Animations ----------
+   Trois animations : les textes montent, les gros titres sortent du flou, les images montent.
+   Ici, l'état de départ. script.js ajoute .visible quand l'élément entre dans l'écran.
+   .js au début : sans JavaScript, rien n'est caché. */
+.reveal { transition: opacity .7s, transform .7s var(--ease); }
+.js .reveal:not(.visible) { opacity: 0; transform: translateY(1.5rem); }
+
+/* Les gros titres : chaque lettre passe du flou au net, l'une après l'autre.
+   --i est le numéro de la lettre (script.js, partie 5).
+   Pour régler l'effet : .03s = le temps entre deux lettres, .5rem = la force du flou. */
+.letter { transition: opacity .6s, filter .6s; transition-delay: calc(var(--i) * .03s); }
+.js .blur-title:not(.visible) .letter { opacity: 0; filter: blur(.5rem); }
+
+/* Les images montent en apparaissant (fade-in-bottom, d'après animista.net) */
+.fade-image.visible { animation: fade-in-bottom .6s cubic-bezier(.39, .575, .565, 1) backwards; }
+.js .fade-image:not(.visible) { opacity: 0; }
+
+/* ---------- 14. Media queries ---------- */
 
 /* Tablette et ordinateur */
 @media (min-width: 768px) {
-  /* Variables */
-  :root { --h-header: 3.5625rem; --line: rgb(27 11 12 / .25); }
+  :root { --header-height: 3.5625rem; --line: rgb(27 11 12 / .2); }
 
-  /* Base */
   .mobile { display: none; }
   .desktop { display: inline; }
 
-  /* Boutons */
-  .btn-top { right: auto; left: 1.5rem; bottom: 1.5rem; width: 4rem; height: 4rem; }
+  /* Le cadre rouge autour de la page */
+  html { background: var(--cream); }
+  body { padding: 0 6px 6px; background: var(--red); }
+  .header { margin: 0 -6px 6px; padding: 0 calc(var(--side) + 6px); }
 
   /* Header et menu */
-  .btn-burger { display: none; }
-  .menu, .menu.open { position: static; visibility: visible; clip-path: none; padding: 0; overflow: visible; transition: none; }
-  .menu ul { display: flex; gap: clamp(1.25rem, 2.8vw, 2.5rem); }
-  .menu li { transform: none; opacity: 1; }
-  .menu a { position: relative; display: flex; align-items: center; min-height: 3rem; padding: 0; color: var(--dark); font: 600 1rem / 1.3 var(--font-text); text-transform: none; letter-spacing: 0; }
-  .menu a::after { content: ""; position: absolute; left: 0; right: 0; bottom: .625rem; height: 2px; background: var(--red); transform: scaleX(0); transform-origin: right; transition: transform .35s var(--ease); }
-  .menu a:hover::after { transform: scaleX(1); transform-origin: left; }
+  .btn-burger, .menu { display: none; }
+  .nav { display: flex; gap: clamp(1.25rem, 2.8vw, 2.5rem); }
+  .nav a { position: relative; display: flex; align-items: center; min-height: 3rem; font-weight: 600; font-size: 1rem; }
+  .nav a::after { content: ""; position: absolute; left: 0; right: 0; bottom: .625rem; height: 2px; background: var(--red); transform: scaleX(0); transform-origin: right; transition: transform .35s var(--ease); }
 
-  /* Hero et reveal */
-  h1 { font-size: min(var(--t-h1), 17.6svh); line-height: .92; letter-spacing: -.01em; }   /* svh : sur un écran bas, le bouton reste visible */
-  /* Le masque rend la photo transparente à gauche : elle se fond dans le noir du hero, sans trait au bord */
-  .hero-photo { left: 45.8%; right: -2.4%; mask-image: linear-gradient(to right, transparent, rgb(0 0 0 / .2) 14%, rgb(0 0 0 / .85) 45%, black 70%); }
-  .hero-photo img { object-position: 50% 50%; }
-  /* top : le texte descend de 80px (5rem), un peu moins si l'écran est bas, pour garder le bouton visible */
-  .hero-content { top: 2rem; padding: 0 var(--gutter) 11svh; text-align: left; }
-  .hero-bottom { justify-items: start; gap: var(--space-32); padding-left: .625rem; }   /* le bouton est sous le texte */
-  .hero-bottom p { max-width: 25rem; font-size: var(--t-intro); line-height: 1.45; }
-  .hero-bottom .btn { padding-inline: 1.6875rem; border-radius: .5rem; }
-
-  .reveal { gap: var(--space-64); }
+  /* Hero et constat */
+  .hero img { object-position: 50% 50%; }
+  .hero::after { inset: 0; background: linear-gradient(to right, rgb(27 11 12 / .25), transparent 70%); }
+  .hero-content { padding: 0 var(--side) min(9.5rem, 17svh); }
+  h1 { font-size: min(var(--size-h1), 15svh); line-height: .92; letter-spacing: -.01em; }      /* svh : sur un écran bas, le bouton reste visible */
+  .hero-bottom { display: flex; align-items: center; gap: 2.25rem; padding-left: .625rem; }
+  .hero-bottom p { max-width: 25rem; }
+  .hero .btn { border-radius: .5rem; }
+  .why { gap: var(--space-64); padding-block: clamp(7.7rem, 13.9vw, 12.5rem); }
   .why h2 { line-height: 1.04; letter-spacing: 0; }
   .why .texts { line-height: 1.45; }
 
-  /* Le goût */
-  .taste { grid-template-columns: 500fr 590fr; gap: 2.25rem 1.25rem; align-items: center; margin-right: 10.4vw; padding: 4.25rem 9.7vw 4.25rem 2.5rem; border-radius: 0 1.25rem 1.25rem 0; }
-  .farfalle-frame img { width: 96%; aspect-ratio: 570 / 397; transform: rotate(3.4deg); }
-  .letters-text { grid-column: 1 / -1; justify-self: end; max-width: 28em; gap: 1.45em; text-align: right; font-weight: 400; font-size: clamp(1.125rem, .9rem + .67vw, 1.5rem); line-height: 1.45; }
+  /* L'histoire */
+  .story { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-64); padding-block: clamp(6rem, 12vw, 11rem); }
+  .story h2 { flex: 0 0 30%; font-size: min(var(--size-h2), 4.4vw); }
+  .story .texts { flex: 1; gap: var(--space-24); max-width: 30rem; }
+  .race-photo { aspect-ratio: 1428 / 720; }
 
-  /* Le temps, puis la valeur */
-  .time { grid-template-columns: 612fr 496fr; align-items: center; gap: 4.45vw; margin-left: 9.7vw; padding: clamp(4rem, 11vw, 10rem) 4.45vw; border-radius: 1.25rem 0 0 1.25rem; text-align: left; }
-  .time .texts { gap: var(--space-32); line-height: 1.45; }
-  .chef-frame { transform: rotate(-2deg); aspect-ratio: 596 / 368; }
-  .value { grid-template-columns: minmax(max-content, 1fr) 1fr; gap: var(--space-64); }
-  .value .texts { gap: var(--space-24); }
+  /* Les trois chiffres : flex: 1 donne la même largeur à chacun */
+  .facts { flex-direction: row; gap: clamp(1.5rem, 4.6vw, 4rem); padding-block: clamp(6rem, 12vw, 11rem) clamp(2rem, 5vw, 4.5rem); }
+  .facts p { flex: 1; }
+  .facts strong { margin-bottom: var(--space-16); }
 
-  /* Photo de course */
-  .race-photo { height: var(--screen); }
-
-  /* Produits */
+  /* Produits : trois colonnes */
+  .products { padding-block: clamp(4rem, 8.3vw, 7.5rem); }
   .eyebrow { margin-bottom: var(--space-16); }
-  .range { grid-template-columns: repeat(3, 1fr); gap: clamp(1rem, 2.2vw, 2rem); margin-top: var(--space-48); }
-  .studio { aspect-ratio: 395 / 480; }
-  .studio img { width: 87.5%; }
+  .product-list { grid-template-columns: repeat(3, 1fr); gap: clamp(1rem, 2.2vw, 2rem); margin-top: var(--space-48); }
+  .studio { aspect-ratio: 391 / 480; background-color: var(--cream); }
+  .studio img { width: 88.5%; }
   .caption { margin-top: 1.25rem; }
 
-  /* Recettes */
-  .recipes > h2 { margin-bottom: var(--space-48); line-height: 1.04; }
-  .recipe-card { flex-basis: 21rem; }
+  /* Recettes : le collage. Les tailles en cqw suivent la largeur du bloc. */
+  .recipes { padding: clamp(4rem, 8.3vw, 7.5rem) 0; }
+  .recipes-inner { padding: 0 0 7rem; }
+  /* La largeur dépend de la hauteur de l'écran : les trois photos tiennent dans une seule vue.
+     Plus petit que 1.25 = plus d'air autour. Jamais moins de 56rem, pour garder des textes lisibles. */
+  .recipes-content { width: min(100%, max(56rem, var(--screen) * 1.25)); margin: 0 auto; }
+  .recipes h2 { position: absolute; top: 6.7cqw; left: 4.5cqw; padding: 0; font-size: 3.08cqw; line-height: 1.14; }
+  .dishes { height: 82cqw; margin: 0; }
+  .dish[data-place="main"] { left: 28.85cqw; top: 6.7cqw; width: 42cqw; }
+  .dish[data-place="left"] { z-index: 2; left: 12.1cqw; top: 38.6cqw; width: 21cqw; }
+  .dish[data-place="right"] { z-index: 2; left: 66.3cqw; top: 3.3cqw; width: 21cqw; }
+  .dish[data-place="left"] img { transform: rotate(-3deg); }
+  .dish[data-place="right"] img { transform: rotate(3deg); }
+  .dish span { position: static; display: block; width: auto; height: auto; max-width: 15rem; clip-path: none; margin-top: 1.75rem; text-align: left; font-weight: 600; font-size: clamp(1rem, 1.26cqw, 1.125rem); line-height: 1.35; }
+  .dish[data-place="right"] span { margin-left: 31%; }
+  .dish[data-place="main"] span { visibility: hidden; }              /* son nom est déjà écrit en grand */
+  .recipe { padding: 0 4.5cqw; }
+  .recipe h3 { position: absolute; top: 48.3cqw; left: 74.2cqw; width: 22cqw; margin: 0; font-size: 2.8cqw; }
+  .recipe h4 { font-size: 1.5rem; margin-bottom: .75rem; }
+  .steps { grid-template-columns: 1fr 1fr; line-height: 1.6; }
 
-  /* FAQ */
-  .faq { grid-template-columns: 1fr 1fr; align-content: center; gap: 0; min-height: var(--screen); }
+  /* Questions */
+  .faq { grid-template-columns: 1fr 1fr; gap: 0; padding-block: clamp(4rem, 7.2vw, 6.5rem) 6rem; }
+  .faq h2 { font-size: min(var(--size-h2), 5.2vw); }
 
   /* Footer */
+  .footer { padding-top: 7.5rem; }
   .footer-top { grid-template-columns: 1fr auto; align-items: center; }
-  .contact h2 { line-height: 1.04; letter-spacing: 0; }
-  .links { display: flex; gap: var(--space-64); }
-  .links ul { flex-direction: column; justify-content: flex-start; gap: 0; }
-  .signature { margin-top: var(--space-96); letter-spacing: -.01em; }
-  .copyright { margin: var(--space-16) 0 3.2rem; font-size: 1.125rem; text-align: left; text-transform: none; }
+  .contact h2 { font-size: min(var(--size-h2), 4.6vw); line-height: 1.04; letter-spacing: 0; }
+  .footer-links { display: flex; gap: clamp(1.5rem, 4.4vw, 4rem); }
+  .footer-links ul { flex-direction: column; justify-content: flex-start; margin: 0; }
+  .signature { margin-top: 6rem; }
+  .copyright { margin: var(--space-16) 0 var(--space-48); font-size: 1.125rem; text-align: left; }
 
-  /* Accordéon (recettes et FAQ) */
-  .faq .accordion button { padding-block: 2rem; }
-  .faq .accordion button::before, .faq .accordion button::after { top: 2.8rem; }
+  .btn-top { right: 1.5rem; bottom: 1.5rem; width: 4rem; height: 4rem; }
 }
 
-/* Écran assez haut : « Le goût » le remplit, ou le dépasse si le texte est long. La scène de course le remplit exactement. */
-@media (min-height: 560px) {
-  /* Le goût */
-  .js .taste { min-height: var(--screen); grid-template-rows: auto minmax(min(21.7rem, 88vw), 1fr) auto; gap: clamp(.75rem, 2.7svh, 1.5rem); padding-block: clamp(1.25rem, 5.2svh, 2.75rem); }
-  .js .taste h2 { font-size: min(var(--t-taste), 13svh); }
-  .js .farfalle-frame { height: 100%; grid-template: 100% / 100%; }
-  .js .farfalle-frame img { width: auto; max-width: 90%; height: 97%; max-height: 21.7rem; }
-
-  /* Photo de course */
-  .js .value { padding-block: var(--space-24); }   /* le texte est déjà centré : la marge ne doit pas le pousser dehors */
-  .js .race-track { height: 300svh; }
-  .js .scene { position: sticky; top: var(--h-header); height: var(--screen); overflow: hidden; }
-  .js .race-photo { position: absolute; inset: 0; height: auto; transform: scale(0); will-change: transform; }
-}
-
-/* Tablette et ordinateur, écran assez haut */
-@media (min-width: 768px) and (min-height: 560px) {
-  .js .taste { grid-template-rows: minmax(calc(min(var(--t-taste), 13svh) * 3.48), 1fr) auto;   /* au moins la hauteur du titre : 3 lignes de 1.16 */
-     column-gap: 1.25rem; row-gap: clamp(1rem, 4svh, 2.25rem); padding-block: clamp(1.5rem, 7svh, 4.25rem); }
-  .js .letters-text { font-size: max(1.125rem, min(.9rem + .67vw, 1.5rem, 2.9svh)); }
-  .js .farfalle-frame img { max-width: 96%; height: 92%; max-height: 26rem; }
-}
-
-/* Ordinateur */
+/* Ordinateur : la photo passe à côté du texte */
 @media (min-width: 1024px) {
-  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(1.25rem, 2.2vw, 2rem); overflow: visible; }
-  .recipes { display: grid; align-content: center; min-height: var(--screen); }
-  .recipe-photo { height: auto; aspect-ratio: 395 / 300; }     /* la photo garde sa forme quand la carte s'élargit */
-  .recipe-card .text { gap: 1.25rem; padding: 1.75rem 1.75rem 2rem; }
-  .recipe-card .accordion button { min-height: 4rem; padding-block: 1.125rem; }
-  .recipe-card .accordion button::before, .recipe-card .accordion button::after { top: 1.94rem; }
+  /* --block : la largeur d'un bloc (texte + photo). Elle dépend aussi de la hauteur de l'écran,
+     pour qu'un bloc entier tienne dans une vue. Plus petit que 1.35 = plus d'air autour. */
+  .values { --block: min(91vw, max(56rem, var(--screen) * 1.35)); justify-content: center; gap: 1rem; padding: clamp(4rem, 8.3vw, 7.5rem) 0; }
+  .value { width: var(--block); grid-template-columns: 469fr 622fr; align-items: center; gap: calc(var(--block) * .161); }
+  .value-reverse { grid-template-columns: 622fr 469fr; }
+  .value-reverse .value-photo { order: -1; }                          /* la photo à gauche */
+  .value .value-photo { aspect-ratio: 622 / 495; }
+  .value-text { align-content: space-between; min-height: calc(var(--block) * .523); padding: calc(var(--block) * .0246); }
+  .value-reverse .value-text { text-align: right; }
+  .value h2 { font-size: calc(var(--block) * .055); line-height: 1.14; letter-spacing: -.015em; }
+  .value-reverse h2 { font-size: calc(var(--block) * .049); }
+  .value p { font-size: 1.125rem; line-height: 1.45; }
+
+  .dishes { height: 76.3cqw; }
+  .steps { grid-template-columns: 348fr 328fr 328fr 296fr; gap: 0; }
+  .steps > div { padding-right: 2.5rem; }
 }
 
-/* Écran très bas : le hero ne se colle pas, sinon le bouton serait caché */
-@media (max-height: 540px) {
+/* Écran assez haut : la photo de course s'ouvre par-dessus « L'histoire ».
+   .race-track est très haute, .scene reste collée pendant qu'on la traverse. */
+@media (min-height: 560px) {
+  .js .race-track { position: relative; height: 300svh; }
+  .js .scene { position: sticky; top: var(--header-height); height: var(--screen); overflow: hidden; }
+  .js .story { align-content: center; height: 100%; padding-block: var(--space-24); }
+  .js .race-photo { position: absolute; inset: 0; aspect-ratio: auto; transform: scale(0); }
+}
+
+/* Écran très bas (téléphone couché) : le hero défile normalement, sinon son bouton serait caché */
+@media (max-height: 560px) {
   .hero { position: relative; top: 0; }
+}
+
+/* Téléphone couché et large : un hero plus court, pour garder le bouton dans l'écran */
+@media (min-width: 768px) and (max-height: 560px) {
+  .hero { min-height: 20rem; }
 }
 
 /* Appareils avec une souris */
 @media (hover: hover) {
-  /* Boutons */
   .btn:hover { background: var(--wine); }
-  .btn-light:hover { background: var(--white); }
-  a:hover > .arrow { transform: translateX(.375rem); }
-
+  .btn-light:hover { background: var(--red); color: var(--cream); }
+  a:hover > .arrow { transform: translateX(.25rem); }
+  .nav a:hover::after, .footer-links a:hover::after { transform: scaleX(1); transform-origin: left; }
   .btn-top:hover { background: var(--wine); }
   .btn-top:hover svg { transform: translateY(-.1875rem); }
-
-  /* Produits */
-  .product-card:hover .studio:not(.waiting) img { transform: translateY(-.5rem) rotate(-3deg) scale(1.04); }
-
-  /* Recettes */
-  .recipe-card:hover .recipe-photo img { transform: scale(1.06); }
+  .studio:hover img { transform: translateY(-.5rem) rotate(-3deg) scale(1.04); }
+  .dish:not([data-place="main"]):hover img { transform: scale(1.06); }
 }
 
-/* Mouvement réduit : pour les personnes qui ont coupé les animations sur leur appareil */
+/* Mouvement réduit : la personne a coupé les animations sur son appareil */
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .js .loader { display: none; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
-  .js [data-reveal]:not(.seen), .js .signature span, .js .studio.waiting img { opacity: 1; transform: none; }
   .hero { position: relative; top: 0; }
-  .js .race-track, .js .scene { height: auto; }
-  .js .scene, .js .race-photo { position: relative; top: 0; }
-  .js .race-photo { height: var(--screen); transform: none; }
+  .why::before { display: none; }
+  .js .reveal:not(.visible), .js .blur-title:not(.visible) .letter, .js .fade-image:not(.visible) { opacity: 1; transform: none; filter: none; }
+  .js .race-track, .js .scene, .js .story { height: auto; }
+  .js .scene, .js .race-photo { position: relative; top: 0; transform: none; }
+  .js .story { padding-block: 4.5rem; }
+  .js .race-photo { height: var(--screen); }
 }
 
-/* ---------- 17. Keyframes ---------- */
-@keyframes rise { from { transform: translateY(115%); } }
+/* ---------- 15. Keyframes ---------- */
+@keyframes fade-in-bottom { from { opacity: 0; transform: translateY(50px); } }
 @keyframes appear { from { opacity: 0; } }
 @keyframes zoom-out { from { transform: scale(1.12); } }
-@keyframes fill-up { from { clip-path: inset(100% 0 0); } to { clip-path: inset(0); } }
-@keyframes drift { from { transform: translate(14rem, 8rem); } to { transform: translate(-14rem, -8rem); } }
