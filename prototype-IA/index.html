@@ -42,8 +42,12 @@
     if (performance.getEntriesByType('navigation')[0]?.type === 'reload') {
       history.replaceState(null, '', location.pathname + location.search);
     }
-    // Sécurité : si script.js ne répond pas, la page s’ouvre quand même au bout de 8 s
-    setTimeout(() => document.documentElement.classList.remove('loading'), 8000);
+    // Sécurité : si la page n’est pas ouverte au bout de 8 s, script.js a un problème.
+    // On enlève « loading » et « js » : la page s’ouvre et tout le contenu est visible.
+    setTimeout(() => {
+      const page = document.documentElement;
+      if (page.classList.contains('loading')) page.classList.remove('js', 'loading');
+    }, 8000);
   </script>
   <!-- Si script.js ne charge pas, on enlève « js » : tout le contenu redevient visible -->
   <script src="script.js" defer onerror="document.documentElement.classList.remove('js', 'loading')"></script>
@@ -386,7 +390,7 @@
     </div>
     <nav class="footer-links" aria-label="Liens du pied de page">
       <ul>
-        <li><a href="#story">Notre Histoire</a></li>
+        <li><a href="#story">Notre histoire</a></li>
         <li><a href="#products">Nos produits</a></li>
         <li><a href="#recipes">Nos recettes</a></li>
       </ul>
@@ -399,7 +403,7 @@
     </nav>
   </div>
   <p class="signature blur-title" aria-hidden="true">Larinetti</p>
-  <p class="copyright">© 2026 Larinetti. Projet étudiant.</p>
+  <p class="copyright">© 2027 Larinetti. Projet étudiant.</p>
   <div class="checkerboard"></div>
 </footer>
 

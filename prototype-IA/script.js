@@ -29,8 +29,8 @@ burger.addEventListener('click', () => {
   setMenu(!isOpen);
 });
 
-// Un clic sur un lien du menu le referme
-menu.querySelectorAll('a').forEach(link => {
+// Un clic sur un lien du menu, ou sur le logo, le referme
+document.querySelectorAll('.menu a, .logo').forEach(link => {
   link.addEventListener('click', () => setMenu(false));
 });
 
@@ -219,9 +219,13 @@ function followMouse(event) {
 
 function openPage() {
   document.documentElement.classList.remove('loading');
+  history.scrollRestoration = 'auto';                           // le bouton Retour ramène là où on était
   removeEventListener('pointermove', followMouse);
   startAnimations();
 }
+
+// Juste avant de recharger la page, on oublie la position : elle repartira du haut
+addEventListener('pagehide', () => { history.scrollRestoration = 'manual'; });
 
 if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
   openPage();                                                   // animations coupées : pas d'écran de chargement
